@@ -25,17 +25,10 @@ while [ -z "$(ls -A /data/adb/modules/ 2>/dev/null)" ]; do
 done
 _pfd_log "Modules directory ready (waited ${_wait_count} iterations)"
 
-# Self-removal if TrickyStore missing
-if [ ! -d "$TS" ] || [ -f "$TS/remove" ]; then
-    _pfd_log "TrickyStore missing or removing - marking self for removal"
-    if [ -f "$MODPATH/action.sh" ]; then
-        # Magisk hidden module: recreate stub at real ID
-        rm -rf "/data/adb/modules/TA_enhanced" 2>/dev/null
-        mkdir -p "/data/adb/modules/TA_enhanced"
-        touch "/data/adb/modules/TA_enhanced/remove"
-    else
-        touch "$MODPATH/remove"
-    fi
+# Keep module active if either TrickyStore or TEESimulator is installed
+TEESIM="/data/adb/modules/teesim"
+if { [ ! -d "$TS" ] || [ -f "$TS/remove" ]; } && { [ ! -d "$TEESIM" ] || [ -f "$TEESIM/remove" ]; }; then
+    _pfd_log "No attestation engine found (tricky_store/teesim) - keeping module visible for WebUI"
 fi
 
 # Clean stale symlinks

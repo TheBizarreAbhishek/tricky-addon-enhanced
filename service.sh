@@ -86,16 +86,14 @@ if [ ! -f "$TS_DIR/system_app" ]; then
     done
 fi
 
-# Snapshot module.prop for WebUI version display, then hide from manager UI.
-# At boot the manager already registered the module before service.sh ran,
-# so synchronous rm is safe. At hot-install the install transaction is still
-# in flight, so defer rm until our installer parent exits (PPID polling
-# matches upstream Tricky-Addon-Update-Target-List).
+# Keep module.prop intact so Tricky Addon Enhanced stays visible in
+# KernelSU/APatch/Magisk with its own WebUI button and OTA updates.
+# Also snapshot a copy for WebUI version lookups.
 cp -f "$MODPATH/module.prop" "/data/adb/tricky_store/ta-enhanced/module.prop" 2>/dev/null || true
-if [ "$(getprop sys.boot_completed)" = "1" ]; then
-    nohup sh -c "while kill -0 $PPID 2>/dev/null; do sleep 1; done; rm -f '$MODPATH/module.prop'" >/dev/null 2>&1 &
-else
-    rm -f "$MODPATH/module.prop"
+
+# Ensure standalone WebUI symlink inside TA_enhanced itself
+if [ -d "$MODPATH/webui" ] && [ ! -e "$MODPATH/webroot" ]; then
+    ln -sfn "$MODPATH/webui" "$MODPATH/webroot" 2>/dev/null || true
 fi
 
 # Publish resetprop-rs to the daemon's expected path (rust/src/platform/props.rs:3).
@@ -104,18 +102,20 @@ mkdir -p /data/adb/tricky_store/ta-enhanced/bin
 cp -f "$MODPATH/bin/$ABI/resetprop-rs" /data/adb/tricky_store/ta-enhanced/bin/resetprop-rs
 chmod 755 /data/adb/tricky_store/ta-enhanced/bin/resetprop-rs
 
-# Symlink Management
-if [ -f "$MODPATH/action.sh" ] && [ ! -e "$TS/action.sh" ]; then
-    ln -s "$MODPATH/action.sh" "$TS/action.sh" 2>/dev/null || true
-fi
-if [ ! -e "$TS/webroot" ]; then
-    ln -s "$MODPATH/webui" "$TS/webroot" 2>/dev/null || true
-fi
-if [ ! -e "$TS/banner.png" ] && [ -f "$MODPATH/banner.png" ]; then
-    ln -s "$MODPATH/banner.png" "$TS/banner.png" 2>/dev/null || true
-fi
-if [ -f "$TS/module.prop" ] && ! grep -q "^banner=" "$TS/module.prop"; then
-    sed -i '$ a\banner=banner.png' "$TS/module.prop" 2>/dev/null || true
+# Symlink Management (only when TrickyStore exists)
+if [ -d "$TS" ]; then
+    if [ -f "$MODPATH/action.sh" ] && [ ! -e "$TS/action.sh" ]; then
+        ln -s "$MODPATH/action.sh" "$TS/action.sh" 2>/dev/null || true
+    fi
+    if [ ! -e "$TS/webroot" ]; then
+        ln -s "$MODPATH/webui" "$TS/webroot" 2>/dev/null || true
+    fi
+    if [ ! -e "$TS/banner.png" ] && [ -f "$MODPATH/banner.png" ]; then
+        ln -s "$MODPATH/banner.png" "$TS/banner.png" 2>/dev/null || true
+    fi
+    if [ -f "$TS/module.prop" ] && ! grep -q "^banner=" "$TS/module.prop"; then
+        sed -i '$ a\banner=banner.png' "$TS/module.prop" 2>/dev/null || true
+    fi
 fi
 
 # Heavy support work waits for boot completion in a background subshell —
@@ -160,11 +160,11 @@ _log "INFO" "Daemon launched"
 
 # Keybox boot-time retry burst (background): exponential backoff, daemon
 # takes over on the configured schedule once these attempts exhaust.
-if [ ! -f "/data/adb/tricky_store/keybox.xml" ]; then
+if [ ! -f "/data/adb/tricky_store/keybox.xml" ] && [ ! -f "/data/adb/teesim/keybox.xml" ]; then
     (
         for _delay in 30 60 120 240; do
             sleep "$_delay"
-            [ -f "/data/adb/tricky_store/keybox.xml" ] && exit 0
+            { [ -f "/data/adb/tricky_store/keybox.xml" ] || [ -f "/data/adb/teesim/keybox.xml" ]; } && exit 0
             timeout 10 "$BIN" keybox fetch 2>/dev/null && exit 0
         done
     ) &
