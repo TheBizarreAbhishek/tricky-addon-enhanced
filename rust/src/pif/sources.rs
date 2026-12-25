@@ -67,6 +67,8 @@ struct FlashstationBuild {
 struct PreviewMetadata {
     #[serde(default, rename = "releaseTrackName")]
     release_track_name: Option<String>,
+    #[serde(default)]
+    canary: Option<bool>,
 }
 
 fn map_model_name(product: &str) -> (&'static str, &'static str) {
@@ -135,22 +137,51 @@ pub fn fetch_flashstation(product_name: &str) -> Result<PifPayload> {
     let parsed: FlashstationResponse = serde_json::from_str(&resp_str)
         .context("failed to parse Google Flashstation JSON response")?;
 
-    let latest_build = parsed.builds.into_iter().rev().next()
-        .ok_or_else(|| anyhow::anyhow!("no builds returned for product '{product}'"))?;
+    let latest_build = {
+        let mut builds = parsed.builds;
+        let canary_idx = builds.iter().rposition(|b| {
+            b.preview_metadata
+                .as_ref()
+                .map(|p| {
+                    p.canary == Some(true)
+                        || p.release_track_name
+                            .as_deref()
+                            .map(|t| t.to_ascii_lowercase().contains("canary"))
+                            .unwrap_or(false)
+                })
+                .unwrap_or(false)
+        });
+        if let Some(idx) = canary_idx {
+            builds.swap_remove(idx)
+        } else {
+            builds
+                .into_iter()
+                .rev()
+                .next()
+                .ok_or_else(|| anyhow::anyhow!("no builds returned for product '{product}'"))?
+        }
+    };
 
     let device = product.strip_suffix("_beta").unwrap_or(product);
     let (model, first_api) = map_model_name(product);
 
-    let release = latest_build.preview_metadata
+    let release: String = latest_build
+        .preview_metadata
         .as_ref()
-        .and_then(|p| p.release_track_name.as_deref())
-        .and_then(|t| {
-            if t.contains("16") { Some("16") }
-            else if t.contains("15") { Some("15") }
-            else if t.contains("14") { Some("14") }
-            else { None }
+        .and_then(|p| {
+            if p.canary == Some(true) {
+                return Some("CANARY".to_string());
+            }
+            let t = p.release_track_name.as_deref()?;
+            if t.to_ascii_lowercase().contains("canary") {
+                return Some("CANARY".to_string());
+            }
+            // Dynamically extract numeric Android version (e.g. "Android 17 QPR3" -> "17")
+            t.split_whitespace()
+                .find(|w| w.bytes().all(|b| b.is_ascii_digit()) && !w.is_empty())
+                .map(|s| s.to_string())
         })
-        .unwrap_or("15");
+        .unwrap_or_else(|| "CANARY".to_string());
 
     let fingerprint = format!(
         "google/{product}/{device}:{release}/{}/{}:user/release-keys",
