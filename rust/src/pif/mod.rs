@@ -11,9 +11,97 @@ use crate::config::Config;
 use crate::platform::fs::atomic_write;
 
 pub const PRIMARY_PIF: &str = "/data/adb/pif.json";
+pub const PRIMARY_PIF_PROP: &str = "/data/adb/pif.prop";
 pub const MODULE_PIF_FIX: &str = "/data/adb/modules/playintegrityfix/custom.pif.json";
 pub const MODULE_PIF_FORK: &str = "/data/adb/modules/playintegrityfork/custom.pif.json";
 pub const TS_PIF: &str = "/data/adb/tricky_store/pif.json";
+pub const TEESIM_PIF: &str = "/data/adb/teesim/pif.json";
+
+const MODULES_DIR: &str = "/data/adb/modules";
+const KNOWN_PIF_MODULES: &[&str] = &[
+    "playintegrityfix",
+    "playintegrityfork",
+    "playintegrityfix_next",
+    "pif_next",
+    "playcurl",
+    "playcurl_next",
+];
+
+fn format_pif_prop(payload: &PifPayload, existing_path: Option<&Path>) -> String {
+    let sdk = payload
+        .device_initial_sdk_int
+        .as_deref()
+        .or(payload.first_api_level.as_deref())
+        .unwrap_or("34");
+
+    // Preserve user's existing spoof*/DEBUG flags if present
+    let mut flags: Vec<(String, String)> = vec![
+        ("spoofBuild".into(), "true".into()),
+        ("spoofProps".into(), "true".into()),
+        ("spoofProvider".into(), "false".into()),
+        ("spoofSignature".into(), "false".into()),
+        ("spoofVendingBuild".into(), "true".into()),
+        ("spoofVendingSdk".into(), "false".into()),
+        ("DEBUG".into(), "false".into()),
+    ];
+
+    if let Some(p) = existing_path {
+        if let Ok(old) = std::fs::read_to_string(p) {
+            for line in old.lines() {
+                let line = line.trim();
+                if let Some((k, v)) = line.split_once('=') {
+                    let key = k.trim();
+                    if let Some(entry) = flags.iter_mut().find(|(fk, _)| fk == key) {
+                        entry.1 = v.trim().to_string();
+                    }
+                }
+            }
+        }
+    }
+
+    let mut out = format!(
+        "FINGERPRINT={}\nMANUFACTURER={}\nMODEL={}\nSECURITY_PATCH={}\nDEVICE_INITIAL_SDK_INT={}\n",
+        payload.fingerprint,
+        payload.manufacturer,
+        payload.model,
+        payload.security_patch,
+        sdk
+    );
+    for (k, v) in flags {
+        out.push_str(&format!("{k}={v}\n"));
+    }
+    out
+}
+
+fn format_pif_fork_prop(payload: &PifPayload, existing_path: Option<&Path>) -> String {
+    let sdk = payload
+        .first_api_level
+        .as_deref()
+        .or(payload.device_initial_sdk_int.as_deref())
+        .unwrap_or("34");
+    let mut out = format!(
+        "MANUFACTURER={}\nMODEL={}\nFINGERPRINT={}\nPRODUCT={}\nDEVICE={}\nSECURITY_PATCH={}\nDEVICE_INITIAL_SDK_INT={}\n",
+        payload.manufacturer,
+        payload.model,
+        payload.fingerprint,
+        payload.product,
+        payload.device,
+        payload.security_patch,
+        sdk
+    );
+    if let Some(p) = existing_path {
+        if let Ok(old) = std::fs::read_to_string(p) {
+            for line in old.lines() {
+                let t = line.trim();
+                if t.starts_with("spoof") || t.starts_with("DEBUG=") || t.starts_with("verboseLogs=") {
+                    out.push_str(t);
+                    out.push('\n');
+                }
+            }
+        }
+    }
+    out
+}
 
 pub fn kill_gms() {
     info!("restarting Google Play Services attestation process (com.google.android.gms.unstable)");
@@ -30,31 +118,79 @@ pub fn apply(payload: &PifPayload, kill: bool) -> Result<()> {
     let json_bytes = serde_json::to_vec_pretty(payload)
         .context("failed to serialize PIF payload")?;
 
-    // 1. Write to primary /data/adb/pif.json
+    // 1. Write primary /data/adb/pif.json and /data/adb/pif.prop
     atomic_write(Path::new(PRIMARY_PIF), &json_bytes)
         .context("failed to write /data/adb/pif.json")?;
+    let primary_prop_path = Path::new(PRIMARY_PIF_PROP);
+    let primary_prop = format_pif_prop(
+        payload,
+        primary_prop_path.is_file().then_some(primary_prop_path),
+    );
+    let _ = atomic_write(primary_prop_path, primary_prop.as_bytes());
 
-    // 2. Write to Tricky Store directory
-    let ts_path = Path::new(TS_PIF);
-    if let Some(parent) = ts_path.parent() {
-        if parent.exists() {
-            let _ = atomic_write(ts_path, &json_bytes);
+    // 2. Write to Tricky Store & TEESimulator directories if present
+    for dir_file in [TS_PIF, TEESIM_PIF] {
+        let p = Path::new(dir_file);
+        if let Some(parent) = p.parent() {
+            if parent.exists() {
+                let _ = atomic_write(p, &json_bytes);
+            }
         }
     }
 
-    // 3. Write to PlayIntegrityFix module if present
-    let fix_dir = Path::new("/data/adb/modules/playintegrityfix");
-    if fix_dir.is_dir() {
-        let _ = atomic_write(Path::new(MODULE_PIF_FIX), &json_bytes);
+    // 3. Detect & write to ALL known / installed PIF modules (JSON + PROP formats)
+    let mut updated_modules = Vec::new();
+    let mods_root = Path::new(MODULES_DIR);
+    if let Ok(entries) = std::fs::read_dir(mods_root) {
+        for entry in entries.flatten() {
+            let mod_dir = entry.path();
+            if !mod_dir.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_string();
+            let is_known = KNOWN_PIF_MODULES.contains(&name.as_str());
+            let has_pif_file = mod_dir.join("pif.prop").is_file()
+                || mod_dir.join("custom.pif.prop").is_file()
+                || mod_dir.join("custom.pif.json").is_file();
+
+            if !is_known && !has_pif_file {
+                continue;
+            }
+
+            let is_fork = name.contains("fork");
+            let json_target = mod_dir.join("custom.pif.json");
+            let _ = atomic_write(&json_target, &json_bytes);
+
+            if is_fork {
+                let prop_target = mod_dir.join("custom.pif.prop");
+                let content = format_pif_fork_prop(
+                    payload,
+                    prop_target.is_file().then_some(prop_target.as_path()),
+                );
+                let _ = atomic_write(&prop_target, content.as_bytes());
+            } else {
+                let prop_target = mod_dir.join("pif.prop");
+                let existing = if prop_target.is_file() {
+                    Some(prop_target.as_path())
+                } else if primary_prop_path.is_file() {
+                    Some(primary_prop_path)
+                } else {
+                    None
+                };
+                let content = format_pif_prop(payload, existing);
+                let _ = atomic_write(&prop_target, content.as_bytes());
+                if mod_dir.join("custom.pif.prop").is_file() {
+                    let _ = atomic_write(&mod_dir.join("custom.pif.prop"), content.as_bytes());
+                }
+            }
+            updated_modules.push(name);
+        }
     }
 
-    // 4. Write to PlayIntegrityFork module if present
-    let fork_dir = Path::new("/data/adb/modules/playintegrityfork");
-    if fork_dir.is_dir() {
-        let _ = atomic_write(Path::new(MODULE_PIF_FORK), &json_bytes);
-    }
-
-    info!("applied PIF configuration: model={}, fingerprint={}", payload.model, payload.fingerprint);
+    info!(
+        "applied PIF: model={}, fingerprint={}, modules={:?}",
+        payload.model, payload.fingerprint, updated_modules
+    );
 
     if kill {
         kill_gms();

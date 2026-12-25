@@ -47,18 +47,38 @@
   <link rel="preload" href="./assets/material-symbols-outlined-D4N9P62f.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" crossorigin src="./assets/index-migrated.min.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BAzk58Ad.css">
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif}
+    .title-container{gap:0;padding-left:8px;min-width:0}
+    [dir=rtl] .title-container{padding-left:unset;padding-right:8px}
+    .header-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+    #title{padding-left:0;margin:0;font-size:23px;font-weight:700;line-height:1.15;white-space:nowrap;letter-spacing:-0.3px}
+    [dir=rtl] #title{padding-right:0}
+    .header-subtitle{padding-left:0;margin:0;line-height:1.1}
+    #menu-options{min-width:272px;--md-menu-container-shape:16px;--md-menu-top-space:10px;--md-menu-bottom-space:10px}
+    .menu-item-button-container{display:block;width:100%;padding:0;margin:0;box-sizing:border-box}
+    .menu #menu-options md-sub-menu{display:block;width:100%;margin:0;padding:0}
+    .menu #menu-options md-menu-item{display:block;width:calc(100% - 16px);min-width:0;max-width:calc(100% - 16px);height:44px;box-sizing:border-box;margin:0 8px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);--md-menu-item-container-color:transparent;overflow:hidden;--md-menu-item-one-line-container-height:42px;--md-menu-item-top-space:0px;--md-menu-item-bottom-space:0px;--md-menu-item-leading-space:14px;--md-menu-item-trailing-space:14px;transition:background .15s ease,border-color .15s ease}
+    .menu #menu-options md-menu-item [slot="headline"]{white-space:nowrap;line-height:1.2}
+    .menu #menu-options md-menu-item [slot="end"]{display:flex;align-items:center;align-self:center;margin:0}
+    .menu #menu-options md-menu-item md-icon[slot="end"]{--md-icon-size:22px;font-size:22px;width:22px;height:22px;opacity:.9}
+    .menu #menu-options > md-menu-item:last-child{margin-bottom:0}
+    .menu #menu-options md-menu-item:hover{background:rgba(var(--accent-rgb,0,214,143),.14);border-color:rgba(var(--accent-rgb,0,214,143),.4)}
+    #system-apps-toggle,#auto-add-apps-toggle{width:42px;height:22px;display:flex;align-items:center}
+    #system-apps-toggle .toggle-track,#auto-add-apps-toggle .toggle-track{border-radius:11px;box-sizing:border-box}
+    #system-apps-toggle .toggle-thumb,#auto-add-apps-toggle .toggle-thumb{top:2px;left:2px;width:16px;height:16px;border-radius:8px}
+    #system-apps-toggle .toggle-track.active .toggle-thumb,#auto-add-apps-toggle .toggle-track.active .toggle-thumb{left:22px}
+    #system-apps-toggle:active .toggle-thumb,#auto-add-apps-toggle:active .toggle-thumb{width:18px}
+    #system-apps-toggle .toggle-track.active:active .toggle-thumb,#auto-add-apps-toggle .toggle-track.active:active .toggle-thumb{left:20px}
+  </style>
 </head>
 <body>
     <!-- Header -->
     <div class="header header-bg" unresolved>
         <div class="title-container search-bg">
-            <div class="signature-logo header-logo">
-                <div class="logo-ring"></div>
-                <div class="logo-core">⚡</div>
-            </div>
             <div class="header-text">
-                <div id="title" data-i18n="header_title"></div>
-                <span class="header-subtitle">Enhanced by <span class="enhancer-name">Abhishek Babu</span></span>
+                <div id="title">Tricky Addon Enhanced</div>
+                <span class="header-subtitle">by <span class="enhancer-name">Abhishek Babu</span></span>
             </div>
         </div>
         <md-icon-button class="search-button search-bg" id="search-button">
@@ -69,13 +89,14 @@
                 <md-icon>more_vert</md-icon>
             </md-icon-button>
             <md-menu id="menu-options" anchor="menu-button">
-                <div class="menu-item-button-container">
-                    <md-filled-tonal-icon-button id="select-all"><md-icon>select_all</md-icon></md-filled-tonal-icon-button>
-                    <md-filled-tonal-icon-button id="deselect-all"><md-icon>deselect</md-icon></md-filled-tonal-icon-button>
-                    <md-filled-tonal-icon-button id="refresh"><md-icon>refresh</md-icon></md-filled-tonal-icon-button>
-                </div>
-                <md-menu-item id="select-denylist" data-i18n="menu_select_denylist"></md-menu-item>
-                <md-menu-item id="deselect-unnecessary" data-i18n="menu_deselect_unnecessary"></md-menu-item>
+                <md-menu-item id="auto-add-apps">
+                    <div slot="headline">Auto-Add New Apps</div>
+                    <div slot="end" class="custom-toggle" id="auto-add-apps-toggle">
+                        <div class="toggle-track">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                    </div>
+                </md-menu-item>
                 <md-menu-item id="show-system-apps">
                     <div slot="headline" data-i18n="menu_show_system_apps">Show System Apps</div>
                     <div slot="end" class="custom-toggle" id="system-apps-toggle">
@@ -84,14 +105,44 @@
                         </div>
                     </div>
                 </md-menu-item>
-                <md-divider role="separator" tabindex="-1"></md-divider>
+                <div class="menu-item-button-container">
+                    <md-menu-item id="select-all">
+                        <div slot="headline">Select All</div>
+                        <md-icon slot="end">select_all</md-icon>
+                    </md-menu-item>
+                    <md-menu-item id="deselect-all">
+                        <div slot="headline">Deselect All</div>
+                        <md-icon slot="end">deselect</md-icon>
+                    </md-menu-item>
+                    <md-menu-item id="refresh">
+                        <div slot="headline">Refresh</div>
+                        <md-icon slot="end">refresh</md-icon>
+                    </md-menu-item>
+                </div>
+                <md-menu-item id="select-denylist" data-i18n="menu_select_denylist"></md-menu-item>
+                <md-menu-item id="deselect-unnecessary" data-i18n="menu_deselect_unnecessary"></md-menu-item>
                 <md-menu-item id="automation-settings" class="automation-menu-item">
                     <md-icon slot="start" style="color: #FFD700;">auto_awesome</md-icon>
-                    <div slot="headline" data-i18n="menu_automation">Keybox Automation</div>
-                    <md-icon slot="end">arrow_forward</md-icon>
+                    <div slot="headline">Keybox</div>
+                </md-menu-item>
+                <md-menu-item id="fetch-pif">
+                    <div slot="headline">Fetch PIF</div>
+                    <svg slot="end" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.9;display:block">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
                 </md-menu-item>
                 <md-menu-item id="boot-hash" data-i18n="menu_set_verified_boot_hash"></md-menu-item>
                 <md-menu-item id="security-patch" data-i18n="menu_set_security_patch"></md-menu-item>
+                <md-menu-item id="hma-oss-config">
+                    <div slot="headline">Set HMA-OSS Config</div>
+                    <svg slot="end" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:.9;display:block">
+                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19"/>
+                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                </md-menu-item>
                 <md-menu-item id="help" data-i18n="menu_help"></md-menu-item>
                 <md-sub-menu hover-close-delay="0">
                     <md-menu-item slot="item" class="sub-menu-entry">
@@ -954,6 +1005,107 @@ KB_EOF
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
         else init();
+    })();
+    </script>
+    <script>
+    (function() {
+        const BIN_CMD = 'p=TA_enhanced;[ -d /data/adb/modules/.TA_enhanced ]&&p=.TA_enhanced;a=$(uname -m);arch=$([ "$a" = "aarch64" ]&&echo arm64-v8a||echo armeabi-v7a);/data/adb/modules/$p/bin/$arch/ta-enhanced';
+        function execCmd(cmd) {
+            return new Promise((resolve) => {
+                if (typeof ksu === 'undefined' || typeof ksu.exec !== 'function') {
+                    resolve({ errno: -1, stdout: '' });
+                    return;
+                }
+                const cbName = '_aa_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+                window[cbName] = (errno, stdout, stderr) => {
+                    delete window[cbName];
+                    resolve({ errno, stdout: stdout || '', stderr: stderr || '' });
+                };
+                try {
+                    ksu.exec(cmd, '{}', cbName);
+                } catch (e) {
+                    delete window[cbName];
+                    resolve({ errno: -1, stdout: '' });
+                }
+            });
+        }
+        function initAutoAddToggle() {
+            const item = document.getElementById('auto-add-apps');
+            const toggle = document.getElementById('auto-add-apps-toggle');
+            const track = toggle?.querySelector('.toggle-track');
+            const menuBtn = document.getElementById('menu-button');
+            if (!item || !track) return;
+
+            const sync = async () => {
+                const { errno, stdout } = await execCmd(`${BIN_CMD} config get automation.enabled`);
+                if (errno === 0) {
+                    const val = stdout.trim().toLowerCase();
+                    track.classList.toggle('active', val === 'true' || val === '1');
+                }
+            };
+            sync();
+            if (menuBtn) menuBtn.addEventListener('click', sync);
+
+            item.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const next = !track.classList.contains('active');
+                track.classList.toggle('active', next);
+                const { errno } = await execCmd(`${BIN_CMD} config set automation.enabled ${next ? 'true' : 'false'}`);
+                if (errno !== 0 && typeof ksu !== 'undefined' && typeof ksu.exec === 'function') {
+                    track.classList.toggle('active', !next);
+                }
+            });
+        }
+        function initHmaRestore() {
+            const hmaBtn = document.getElementById('hma-oss-config');
+            if (!hmaBtn) return;
+            hmaBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const menu = document.getElementById('menu-options');
+                if (menu && typeof menu.close === 'function') menu.close();
+                const cmd = [
+                    'p=TA_enhanced; [ -d /data/adb/modules/.TA_enhanced ] && p=.TA_enhanced',
+                    'SRC="/data/adb/modules/$p/common/hma_oss_config.json"',
+                    '[ -f "$SRC" ] || { echo "Bundled HMA-OSS config missing"; exit 2; }',
+                    'HMA_DIR=$(ls -d /data/misc/hide_my_applist_* 2>/dev/null | head -n 1)',
+                    '[ -n "$HMA_DIR" ] || { echo "HMA-OSS not initialized"; exit 3; }',
+                    'cp -f "$SRC" "$HMA_DIR/config.json"',
+                    'chown 1000:1000 "$HMA_DIR/config.json"',
+                    'chmod 600 "$HMA_DIR/config.json"',
+                    'restorecon "$HMA_DIR/config.json" 2>/dev/null || true',
+                    '[ -f /data/adb/modules/hma_oss_zygisk/update_desc.sh ] && sh /data/adb/modules/hma_oss_zygisk/update_desc.sh >/dev/null 2>&1 || true',
+                    'echo "OK"'
+                ].join('; ');
+                const { errno } = await execCmd(cmd);
+                if (typeof window.showPrompt === 'function') {
+                    window.showPrompt(errno === 0 ? 'HMA-OSS config restored' : 'HMA-OSS not found / failed', errno === 0);
+                }
+            });
+        }
+        function initFetchPif() {
+            const pifBtn = document.getElementById('fetch-pif');
+            if (!pifBtn) return;
+            pifBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const menu = document.getElementById('menu-options');
+                if (menu && typeof menu.close === 'function') menu.close();
+                const { errno, stdout } = await execCmd(`${BIN_CMD} pif fetch`);
+                if (typeof window.showPrompt === 'function') {
+                    if (errno === 0) {
+                        const model = (stdout.match(/Model:\s*(.+)/) || [])[1]?.trim() || 'PIF';
+                        window.showPrompt(`${model} applied to all PIF modules`, true);
+                    } else {
+                        window.showPrompt('PIF fetch failed', false);
+                    }
+                }
+            });
+        }
+        const bootAll = () => { initAutoAddToggle(); initHmaRestore(); initFetchPif(); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAll);
+        else bootAll();
     })();
     </script>
 </body>

@@ -15,6 +15,7 @@ const TS_DIR: &str = "/data/adb/tricky_store";
 const SECURITY_PATCH_FILE: &str = "/data/adb/tricky_store/security_patch.txt";
 const DEVCONFIG_TOML: &str = "/data/adb/tricky_store/devconfig.toml";
 const TS_MODULE_PROP: &str = "/data/adb/modules/tricky_store/module.prop";
+const TEESIM_CONFIG_FILE: &str = "/data/adb/teesim/config.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum TrickyStoreVariant {
@@ -130,6 +131,9 @@ pub fn set(config: &Config) -> Result<()> {
     let variant = detect_variant();
     info!("detected TrickyStore variant: {variant}");
     if patch_file_already_matches(&variant, &dates) {
+        if let Err(e) = sync_teesim_patch_levels(&dates) {
+            warn!("failed to sync patchLevel to TEESimulator: {e}");
+        }
         return Ok(());
     }
     write_patch_dates(&variant, &dates)
@@ -228,11 +232,67 @@ pub fn show_current() -> Result<String> {
 fn write_patch_dates(variant: &TrickyStoreVariant, dates: &PatchDates) -> Result<()> {
     crate::platform::fs::ensure_dir(Path::new(TS_DIR))?;
 
-    match variant {
+    let res = match variant {
         TrickyStoreVariant::James => write_james(dates),
         TrickyStoreVariant::Standard => write_standard(dates),
         TrickyStoreVariant::Legacy => write_legacy(dates),
+    };
+    if res.is_ok() {
+        if let Err(e) = sync_teesim_patch_levels(dates) {
+            warn!("failed to sync patchLevel to TEESimulator: {e}");
+        }
     }
+    res
+}
+
+pub fn sync_teesim_patch_levels(dates: &PatchDates) -> Result<bool> {
+    let path = Path::new(TEESIM_CONFIG_FILE);
+    if !path.is_file() {
+        return Ok(false);
+    }
+    let content = std::fs::read_to_string(path)
+        .context("failed to read TEESimulator config.json")?;
+    let mut json: serde_json::Value = serde_json::from_str(&content)
+        .context("failed to parse TEESimulator config.json")?;
+
+    let mut changed = false;
+    if let Some(profiles) = json.get_mut("profiles").and_then(|v| v.as_object_mut()) {
+        for (name, profile) in profiles.iter_mut() {
+            if let Some(obj) = profile.as_object_mut() {
+                let pl = obj
+                    .entry("patchLevel".to_string())
+                    .or_insert_with(|| serde_json::json!({}));
+                if let Some(pl_obj) = pl.as_object_mut() {
+                    for (k, v) in [
+                        ("system", dates.system.as_str()),
+                        ("vendor", dates.vendor.as_str()),
+                        ("boot", dates.boot.as_str()),
+                    ] {
+                        if !v.is_empty() && pl_obj.get(k).and_then(|x| x.as_str()) != Some(v) {
+                            info!("updating patchLevel.{k}='{v}' on TEESimulator profile '{name}'");
+                            pl_obj.insert(k.to_string(), serde_json::Value::String(v.to_string()));
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if changed {
+        let bytes = serde_json::to_vec_pretty(&json)
+            .context("failed to serialize TEESimulator config.json")?;
+        atomic_write(path, &bytes)
+            .context("failed to write TEESimulator config.json")?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o644));
+        }
+        info!("synced patchLevel into TEESimulator config.json");
+    }
+
+    Ok(true)
 }
 
 fn write_james(dates: &PatchDates) -> Result<()> {

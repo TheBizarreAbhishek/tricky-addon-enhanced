@@ -202,6 +202,7 @@ ELIMINATED=(
     "common/run_health.sh"
     "common/run_status.sh"
     "common/test_logging.sh"
+    "common/hma_oss_config.json"
 )
 for dead in "${ELIMINATED[@]}"; do
     if [ -f "$REPO_DIR/$dead" ]; then

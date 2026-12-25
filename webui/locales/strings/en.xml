@@ -3,7 +3,7 @@
     <string name="system_default">System Default</string>
     <string name="more_language">More</string>
     <!-- Header -->
-    <string name="header_title">Tricky Addon</string>
+    <string name="header_title">Tricky Addon Enhanced</string>
     <!-- Help Menu-->
     <string name="help_help_instructions">Instructions</string>
     <string name="help_save_and_update_description">Save current configure to target.txt.</string>
@@ -127,7 +127,7 @@
     <string name="health_engine_default">Attestation</string>
     <string name="health_checking">Checking...</string>
     <!-- Automation Settings -->
-    <string name="menu_automation">Keybox Automation</string>
+    <string name="menu_automation">Keybox</string>
     <string name="automation_keybox_header">Keybox Auto-Fetch</string>
     <string name="automation_enable">Enable</string>
     <string name="automation_src_primary">TAKR (kowx712.cc)</string>
