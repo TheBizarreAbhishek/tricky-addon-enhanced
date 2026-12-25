@@ -21,6 +21,9 @@ pub fn handle_vbhash(action: crate::cli::VbhashAction, cfg: &Config) -> Result<(
             }
             match extract() {
                 Ok(hash) => {
+                    if let Err(e) = sync_teesim(&hash) {
+                        warn!("failed to sync verifiedBootHash to TEESimulator: {e}");
+                    }
                     println!("{hash}");
                     Ok(())
                 }

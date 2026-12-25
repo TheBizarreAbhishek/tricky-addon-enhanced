@@ -134,8 +134,8 @@ fi
 
     vbhash_enabled=$(read_config vbhash.enabled true)
     if [ "$vbhash_enabled" = "true" ]; then
-        _log "INFO" "Running VBHash extraction"
-        "$BIN" vbhash extract 2>/dev/null || _log "WARN" "VBHash extraction failed"
+        _log "INFO" "Running VBHash auto-set & TEESimulator sync"
+        "$BIN" vbhash auto-set 2>/dev/null || _log "WARN" "VBHash auto-set failed"
     else
         _log "INFO" "VBHash extraction disabled"
     fi
