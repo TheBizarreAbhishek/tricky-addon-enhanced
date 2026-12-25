@@ -1426,12 +1426,26 @@ KB_EOF
 
             if (fetchPifBtn) {
                 fetchPifBtn.addEventListener('click', async () => {
-                    if (typeof window.y === 'function') window.y('Fetching latest PIF fingerprint...', false, 2000);
-                    const r = await ksuExec(`${TA_BIN} pif fetch 2>&1`);
-                    if (r.errno === 0) {
-                        if (typeof window.y === 'function') window.y('PIF Fingerprint Applied & GMS Restarted!', false);
-                    } else {
-                        if (typeof window.y === 'function') window.y('Failed to fetch PIF fingerprint', true);
+                    if (fetchPifBtn.disabled) return;
+                    const labelEl = fetchPifBtn.querySelector('span');
+                    const orig = labelEl ? labelEl.textContent : '';
+                    fetchPifBtn.disabled = true;
+                    if (labelEl) labelEl.textContent = 'Fetching…';
+                    if (typeof window.y === 'function') window.y('Fetching latest PIF fingerprint…', false, 5000);
+                    try {
+                        const r = await ksuExec(`${TA_BIN} pif fetch 2>&1`);
+                        if (r.errno === 0) {
+                            const model = (r.stdout.match(/Model:\s*(.+)/) || [])[1]?.trim() || 'Pixel';
+                            const product = (r.stdout.match(/Product:\s*(.+)/) || [])[1]?.trim() || '';
+                            const patch = (r.stdout.match(/Patch:\s*(.+)/) || [])[1]?.trim() || '';
+                            const info = `${model}${product ? ` (${product})` : ''}${patch ? ` · ${patch}` : ''}`;
+                            if (typeof window.y === 'function') window.y(`PIF set: ${info}`, false, 3500);
+                        } else {
+                            if (typeof window.y === 'function') window.y('Failed to fetch PIF fingerprint', true, 3000);
+                        }
+                    } finally {
+                        fetchPifBtn.disabled = false;
+                        if (labelEl) labelEl.textContent = orig;
                     }
                 });
             }
@@ -1611,27 +1625,38 @@ KB_EOF
                     'echo "OK"'
                 ].join('; ');
                 const { errno } = await execCmd(cmd);
-                if (typeof window.showPrompt === 'function') {
-                    window.showPrompt(errno === 0 ? 'HMA-OSS config restored' : 'HMA-OSS not found / failed', errno === 0);
+                if (typeof window.y === 'function') {
+                    window.y(errno === 0 ? 'HMA-OSS config restored' : 'HMA-OSS not found / failed', errno !== 0, 2800);
                 }
             });
         }
         function initFetchPif() {
             const pifBtn = document.getElementById('fetch-pif');
             if (!pifBtn) return;
+            let busy = false;
             pifBtn.addEventListener('click', async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                if (busy) return;
+                busy = true;
                 const menu = document.getElementById('menu-options');
                 if (menu && typeof menu.close === 'function') menu.close();
-                const { errno, stdout } = await execCmd(`${BIN_CMD} pif fetch`);
-                if (typeof window.showPrompt === 'function') {
-                    if (errno === 0) {
-                        const model = (stdout.match(/Model:\s*(.+)/) || [])[1]?.trim() || 'PIF';
-                        window.showPrompt(`${model} applied to all PIF modules`, true);
-                    } else {
-                        window.showPrompt('PIF fetch failed', false);
+                if (typeof window.y === 'function') window.y('Fetching latest PIF…', false, 5000);
+                try {
+                    const { errno, stdout } = await execCmd(`${BIN_CMD} pif fetch 2>&1`);
+                    if (typeof window.y === 'function') {
+                        if (errno === 0) {
+                            const model = (stdout.match(/Model:\s*(.+)/) || [])[1]?.trim() || 'PIF';
+                            const product = (stdout.match(/Product:\s*(.+)/) || [])[1]?.trim() || '';
+                            const patch = (stdout.match(/Patch:\s*(.+)/) || [])[1]?.trim() || '';
+                            const info = `${model}${product ? ` (${product})` : ''}${patch ? ` · ${patch}` : ''}`;
+                            window.y(`PIF set: ${info}`, false, 3500);
+                        } else {
+                            window.y('PIF fetch failed', true, 3000);
+                        }
                     }
+                } finally {
+                    busy = false;
                 }
             });
         }
@@ -1663,8 +1688,7 @@ KB_EOF
             let installingFromRepo = false;
 
             const notify = (msg, ok) => {
-                if (typeof window.showPrompt === 'function') window.showPrompt(msg, ok);
-                else if (typeof window.y === 'function') window.y(msg, !ok, 2500);
+                if (typeof window.y === 'function') window.y(msg, !ok, 2800);
             };
 
             const stopHandshake = () => {
