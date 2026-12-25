@@ -179,9 +179,17 @@ impl DaemonTask for KeyboxTask {
 
     fn run(&mut self, config: &Config, _manager: Option<&str>) -> Result<(), TaskBackoff> {
         if !self.boot_done {
+            if crate::keybox::has_valid_existing_keybox() {
+                tracing::info!("existing keybox is valid and unrevoked, keeping it");
+                self.boot_done = true;
+                return Ok(());
+            }
+
             if !wait_for_network(7) {
-                if Path::new("/data/adb/tricky_store/keybox.xml").exists() {
-                    tracing::info!("no network at boot, keeping existing keybox");
+                if Path::new("/data/adb/tricky_store/keybox.xml").exists()
+                    || Path::new("/data/adb/teesim/keybox.xml").exists()
+                {
+                    tracing::info!("no network at boot, keeping existing keybox until next check");
                     self.boot_done = true;
                     return Ok(());
                 }
@@ -214,6 +222,12 @@ impl DaemonTask for KeyboxTask {
             return Ok(());
         }
 
+        if crate::keybox::has_valid_existing_keybox() {
+            tracing::debug!("keybox still valid and unrevoked, skipping refresh");
+            return Ok(());
+        }
+
+        tracing::info!("existing keybox missing/expired/revoked, auto-fetching valid keybox");
         if let Err(e) = crate::keybox::fetch(config) {
             tracing::warn!("keybox refresh failed: {e}");
         }

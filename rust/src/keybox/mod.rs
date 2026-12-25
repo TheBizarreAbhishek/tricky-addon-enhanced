@@ -69,6 +69,29 @@ pub fn handle_keybox(action: KeyboxAction, cfg: &Config) -> Result<()> {
             println!("keybox fetched from {}", result.source);
             Ok(())
         }
+        KeyboxAction::Catalog => {
+            let entries = sources::fetch_takr_catalog()?;
+            println!("{}", serde_json::to_string(&entries)?);
+            Ok(())
+        }
+        KeyboxAction::InstallEntry { source, version } => {
+            let data = sources::fetch_takr_entry(&source, &version)?;
+            let report = validate::validate_full(&data)
+                .with_context(|| format!("validating {source}/{version}"))?;
+            if !report.ok {
+                let summary = report
+                    .keys
+                    .iter()
+                    .filter(|k| !k.ok)
+                    .map(|k| format!("{}: {}", k.algorithm, k.errors.join(", ")))
+                    .collect::<Vec<_>>()
+                    .join(" | ");
+                bail!("{source}/{version} failed validation: {summary}");
+            }
+            install_data(&data)?;
+            println!("installed {source} {version}");
+            Ok(())
+        }
         KeyboxAction::Validate { path } => {
             use std::io::Write;
             let default_path = if Path::new(TARGET_KEYBOX).exists() {
@@ -311,7 +334,7 @@ fn current_keybox_hash() -> Option<String> {
     if hash.is_empty() { None } else { Some(hash) }
 }
 
-fn has_valid_existing_keybox() -> bool {
+pub fn has_valid_existing_keybox() -> bool {
     [TARGET_KEYBOX, TEESIM_KEYBOX].iter().any(|p| {
         let path = Path::new(p);
         path.exists() && validate::validate_file(path).is_ok()

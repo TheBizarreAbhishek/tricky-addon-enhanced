@@ -55,6 +55,16 @@
     #title{padding-left:0;margin:0;font-size:23px;font-weight:700;line-height:1.15;white-space:nowrap;letter-spacing:-0.3px}
     [dir=rtl] #title{padding-right:0}
     .header-subtitle{padding-left:0;margin:0;line-height:1.1}
+    .header-actions{margin-left:auto;margin-right:0;display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 2px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:0 2px 10px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06);box-sizing:border-box;flex-shrink:0;transition:border-color .2s ease,background .2s ease}
+    [dir=rtl] .header-actions{margin-left:0;margin-right:auto}
+    .header-actions:hover{background:rgba(255,255,255,.08);border-color:rgba(var(--accent-rgb,0,214,143),.32)}
+    .header-actions md-icon-button{margin:0;width:36px;height:36px;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;--md-icon-button-icon-size:20px;--md-icon-button-icon-color:var(--md-sys-color-on-surface)}
+    .header-actions .search-button{margin-left:0}
+    [dir=rtl] .header-actions .search-button{margin-right:0}
+    .header-actions-divider{width:1px;height:18px;background:rgba(255,255,255,.14);flex-shrink:0;transition:opacity .2s ease,width .2s ease}
+    .header:has(.search-input.show) .header-actions .search-button,
+    .header:has(.search-input.show) .header-actions-divider{display:none}
+    .header:has(.search-input.show) .search-input.show{width:calc(100% - 66px)}
     #menu-options{min-width:272px;--md-menu-container-shape:16px;--md-menu-top-space:10px;--md-menu-bottom-space:10px}
     .menu-item-button-container{display:block;width:100%;padding:0;margin:0;box-sizing:border-box}
     .menu #menu-options md-sub-menu{display:block;width:100%;margin:0;padding:0}
@@ -70,6 +80,265 @@
     #system-apps-toggle .toggle-track.active .toggle-thumb,#auto-add-apps-toggle .toggle-track.active .toggle-thumb{left:22px}
     #system-apps-toggle:active .toggle-thumb,#auto-add-apps-toggle:active .toggle-thumb{width:18px}
     #system-apps-toggle .toggle-track.active:active .toggle-thumb,#auto-add-apps-toggle .toggle-track.active:active .toggle-thumb{left:20px}
+
+    /* Keybox & Automation Full-Screen Page — matches header & menu pill design */
+    @keyframes fadeInPage{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    #automation-settings-dialog{--md-dialog-container-shape:0px;--md-dialog-container-color:var(--md-sys-color-surface,#13131a);--md-dialog-headline-color:var(--md-sys-color-on-surface,#f0f0f5);--md-outlined-text-field-container-shape:11px;--md-filled-button-container-shape:11px;--md-outlined-button-container-shape:11px;--md-filled-tonal-button-container-shape:11px;--md-filled-button-container-height:38px;--md-outlined-button-container-height:38px;--md-filled-tonal-button-container-height:38px;width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh}
+    #automation-settings-dialog::part(dialog){position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;min-width:100vw;min-height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:none;border-radius:0;box-shadow:none;background:var(--md-sys-color-surface,#13131a);animation:fadeInPage .2s ease-out}
+    #automation-settings-dialog::part(scrim){background:var(--md-sys-color-surface,#13131a);opacity:1}
+    #automation-settings-dialog [slot="headline"]{padding:calc(var(--window-inset-top,0px) + 12px) 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:var(--md-sys-color-surface,#13131a);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+    #automation-settings-dialog .sheet-handle{display:none}
+    #automation-settings-dialog .page-back-btn{width:38px;height:38px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--md-sys-color-on-surface,#f2f2f7);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s ease,border-color .15s ease}
+    #automation-settings-dialog .page-back-btn:hover{background:rgba(255,255,255,.10);border-color:rgba(var(--accent-rgb,0,214,143),.35)}
+    #automation-settings-dialog .page-back-btn:active{transform:scale(.95)}
+    #automation-settings-dialog .sheet-title{flex:1;min-width:0;font-size:19px;font-weight:700;letter-spacing:-.25px;color:var(--md-sys-color-on-surface,#f2f2f7);text-align:left;line-height:1.15}
+    #automation-settings-dialog .automation-content{display:flex;flex-direction:column;gap:12px;padding:14px 16px calc(var(--window-inset-bottom,0px) + 28px);max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+    #automation-settings-dialog .automation-content:after{display:none}
+    #automation-settings-dialog .setting-section{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);box-sizing:border-box}
+    #automation-settings-dialog .setting-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.68);margin:0;padding:0 2px}
+    #automation-settings-dialog .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:13.5px;font-weight:500;color:var(--md-sys-color-on-surface,#ececf2);box-sizing:border-box}
+    #automation-settings-dialog .setting-row-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+    #automation-settings-dialog .setting-row-title{font-size:13.5px;font-weight:600;color:var(--md-sys-color-on-surface,#f0f0f5);line-height:1.25}
+    #automation-settings-dialog .setting-row-sub{font-size:11.5px;color:rgba(255,255,255,.52);line-height:1.25;font-weight:400}
+    #automation-settings-dialog .inline-interval-wrap{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);box-sizing:border-box}
+    #automation-settings-dialog .inline-interval-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:var(--md-sys-color-on-surface,#ececf2)}
+    #automation-settings-dialog .custom-kb-pill{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;height:44px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);overflow:hidden;box-sizing:border-box}
+    #automation-settings-dialog .custom-kb-divider{width:1px;height:22px;background:rgba(255,255,255,.12)}
+    #automation-settings-dialog .custom-kb-action{height:100%;width:100%;border:0;background:transparent;color:var(--md-sys-color-on-surface,#f0f0f5);font-family:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 10px;transition:background .15s ease,color .15s ease}
+    #automation-settings-dialog .custom-kb-action:hover{background:rgba(var(--accent-rgb,0,214,143),.12);color:rgb(var(--accent-rgb,0,214,143))}
+    #automation-settings-dialog .custom-kb-action:active{background:rgba(var(--accent-rgb,0,214,143),.18)}
+    #automation-settings-dialog .custom-kb-action svg{flex-shrink:0;opacity:.9}
+    #automation-settings-dialog .custom-toggle{width:42px;height:22px;display:flex;align-items:center;flex-shrink:0}
+    #automation-settings-dialog .custom-toggle .toggle-track{border-radius:11px;box-sizing:border-box;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+    #automation-settings-dialog .custom-toggle .toggle-track:before{display:none}
+    #automation-settings-dialog .custom-toggle .toggle-track.active{background:rgba(var(--accent-rgb,0,214,143),.26);border-color:rgb(var(--accent-rgb,0,214,143));box-shadow:none}
+    #automation-settings-dialog .custom-toggle .toggle-thumb{top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#e8e8ee;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+    #automation-settings-dialog .custom-toggle .toggle-thumb:after{display:none}
+    #automation-settings-dialog .custom-toggle .toggle-track.active .toggle-thumb{left:22px;background:rgb(var(--accent-rgb,0,214,143));box-shadow:0 1px 4px rgba(0,0,0,.35)}
+    #automation-settings-dialog .custom-toggle:active .toggle-thumb{width:18px}
+    #automation-settings-dialog .custom-toggle .toggle-track.active:active .toggle-thumb{left:20px}
+    #automation-settings-dialog .source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+    #automation-settings-dialog .source-card{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:left;box-sizing:border-box;min-width:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+    #automation-settings-dialog .source-card:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.18);transform:none}
+    #automation-settings-dialog .source-card:active{transform:scale(.98)}
+    #automation-settings-dialog .source-card.selected{background:rgba(var(--accent-rgb,0,214,143),.12);border-color:rgba(var(--accent-rgb,0,214,143),.55);box-shadow:none}
+    #automation-settings-dialog .source-grid .source-card:last-child:nth-child(odd){grid-column:1 / -1;width:100%;justify-self:stretch}
+    #automation-settings-dialog .source-icon{grid-row:1 / 3;grid-column:1;width:34px;height:34px;margin:0;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #automation-settings-dialog .source-icon md-icon{font-size:19px;--md-icon-size:19px;width:19px;height:19px}
+    #automation-settings-dialog .source-card .source-name{grid-row:1;grid-column:2;align-self:end;padding-right:18px;font-size:13px;font-weight:600;color:var(--md-sys-color-on-surface,#f0f0f5);margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #automation-settings-dialog .source-card .source-desc{grid-row:2;grid-column:2;align-self:start;padding-right:18px;font-size:11px;color:rgba(255,255,255,.52);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #automation-settings-dialog .source-check{top:8px;right:8px}
+    #automation-settings-dialog .source-check md-icon{font-size:16px;--md-icon-size:16px;width:16px;height:16px;color:rgb(var(--accent-rgb,0,214,143))}
+    #automation-settings-dialog .interval-badge{margin-left:auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(var(--accent-rgb,0,214,143),.14);color:rgb(var(--accent-rgb,0,214,143));text-transform:none;letter-spacing:0}
+    #automation-settings-dialog .interval-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:2px 0}
+    #automation-settings-dialog .interval-chip{height:34px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+    #automation-settings-dialog .interval-chip.selected{background:rgba(var(--accent-rgb,0,214,143),.16);border-color:rgba(var(--accent-rgb,0,214,143),.55);color:rgb(var(--accent-rgb,0,214,143))}
+    #automation-settings-dialog .interval-custom{gap:6px;padding:2px 0 0}
+    #automation-settings-dialog .interval-input{height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);font-size:13px;animation:none}
+    #automation-settings-dialog .interval-input:focus{border-color:rgb(var(--accent-rgb,0,214,143))}
+    #automation-settings-dialog .unit-toggle{border-radius:10px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);height:36px;box-sizing:border-box}
+    #automation-settings-dialog .unit-btn{padding:0 10px;font-size:12px;font-weight:600}
+    #automation-settings-dialog .unit-btn.selected{background:rgba(var(--accent-rgb,0,214,143),.18);color:rgb(var(--accent-rgb,0,214,143))}
+    #automation-settings-dialog .interval-set-btn{height:36px;padding:0 14px;border-radius:10px}
+    #automation-settings-dialog .manual-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:0 !important}
+    #automation-settings-dialog .manual-actions md-filled-button,
+    #automation-settings-dialog .manual-actions md-outlined-button{flex:1 1 calc(50% - 4px);min-width:120px}
+    #automation-settings-dialog .manual-actions md-filled-button{--md-sys-color-primary:rgba(var(--accent-rgb,0,214,143),.14);--md-sys-color-on-primary:rgb(var(--accent-rgb,0,214,143));--md-filled-button-container-color:rgba(var(--accent-rgb,0,214,143),.14);--md-filled-button-label-text-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-hover-label-text-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-focus-label-text-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-pressed-label-text-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-icon-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-hover-icon-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-pressed-icon-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-hover-state-layer-color:rgb(var(--accent-rgb,0,214,143));--md-filled-button-pressed-state-layer-color:rgb(var(--accent-rgb,0,214,143));color:rgb(var(--accent-rgb,0,214,143)) !important;border:1px solid rgba(var(--accent-rgb,0,214,143),.42);border-radius:11px;box-sizing:border-box;box-shadow:none !important;transform:none !important}
+    #automation-settings-dialog .manual-actions md-filled-button:hover{background:rgba(var(--accent-rgb,0,214,143),.20);border-color:rgba(var(--accent-rgb,0,214,143),.62);box-shadow:none !important;transform:none !important}
+    #automation-settings-dialog .manual-actions md-filled-button:active{transform:scale(.98) !important}
+    #automation-settings-dialog .manual-actions md-outlined-button{--md-sys-color-primary:var(--md-sys-color-on-surface,#e8e8ee);--md-outlined-button-outline-color:rgba(255,255,255,.14);--md-outlined-button-label-text-color:var(--md-sys-color-on-surface,#e8e8ee);--md-outlined-button-hover-label-text-color:#fff;--md-outlined-button-focus-label-text-color:#fff;--md-outlined-button-pressed-label-text-color:#fff;--md-outlined-button-icon-color:rgba(255,255,255,.85);color:var(--md-sys-color-on-surface,#e8e8ee) !important;box-shadow:none !important;transform:none !important}
+    #automation-settings-dialog .manual-actions md-outlined-button:hover{--md-outlined-button-outline-color:rgba(255,255,255,.28);box-shadow:none !important;transform:none !important}
+    #automation-settings-dialog .manual-actions svg[slot="icon"]{width:17px;height:17px;display:block}
+    #automation-settings-dialog #region-fields{gap:8px;padding:2px 0 0}
+    #automation-settings-dialog .region-expand{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+    #automation-settings-dialog .accent-picker{display:flex;flex-direction:column;gap:8px;padding:4px 0 0;width:100%;box-sizing:border-box}
+    #automation-settings-dialog .accent-picker .accent-circle{display:none !important}
+    #automation-settings-dialog .accent-spectrum-bar{position:relative;width:100%;height:36px;border-radius:999px;background:linear-gradient(90deg,hsl(0,88%,56%),hsl(30,88%,56%),hsl(60,88%,56%),hsl(120,88%,56%),hsl(175,88%,56%),hsl(215,88%,56%),hsl(265,88%,56%),hsl(315,88%,56%),hsl(360,88%,56%));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 4px rgba(0,0,0,.22);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+    #automation-settings-dialog .accent-spectrum-thumb{position:absolute;top:50%;left:45%;width:24px;height:40px;transform:translate(-50%,-50%);border-radius:999px;border:2.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.2);background:rgb(var(--accent-rgb,0,214,143));pointer-events:none;box-sizing:border-box;transition:transform .1s ease}
+    #automation-settings-dialog .accent-spectrum-bar.dragging .accent-spectrum-thumb{transform:translate(-50%,-50%) scale(1.08)}
+
+    /* Apple-style Liquid Glass mode (toggleable in Appearance) */
+    body.liquid-glass{
+      background:
+        radial-gradient(620px circle at 12% 8%, rgba(var(--accent-rgb,0,214,143),.22), transparent 55%),
+        radial-gradient(540px circle at 92% 22%, rgba(92,148,255,.18), transparent 52%),
+        radial-gradient(680px circle at 78% 88%, rgba(var(--accent-rgb,0,214,143),.14), transparent 58%),
+        radial-gradient(520px circle at 18% 82%, rgba(168,118,255,.14), transparent 55%),
+        #0b0c12 !important;
+      background-attachment:fixed !important;
+    }
+    body.liquid-glass .header{
+      background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.03) 100%) !important;
+      backdrop-filter:blur(28px) saturate(190%) !important;
+      -webkit-backdrop-filter:blur(28px) saturate(190%) !important;
+      border-bottom:1px solid rgba(255,255,255,.14);
+      box-shadow:0 6px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    body.liquid-glass .header-actions,
+    body.liquid-glass #automation-settings-dialog .page-back-btn,
+    body.liquid-glass #keybox-repo-dialog .repo-bar-btn{
+      background:linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 100%) !important;
+      backdrop-filter:blur(24px) saturate(190%) !important;
+      -webkit-backdrop-filter:blur(24px) saturate(190%) !important;
+      border:1px solid rgba(255,255,255,.22) !important;
+      box-shadow:inset 0 1px 0.5px rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.26) !important;
+    }
+    body.liquid-glass #menu-options{
+      --md-menu-container-color:rgba(20,22,30,.52);
+    }
+    body.liquid-glass .menu #menu-options md-menu-item{
+      background:linear-gradient(155deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.035) 100%) !important;
+      backdrop-filter:blur(22px) saturate(180%) !important;
+      -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+      border-color:rgba(255,255,255,.16) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.20) !important;
+    }
+    body.liquid-glass .health-banner,
+    body.liquid-glass .card.card-alpha{
+      background:linear-gradient(155deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.035) 55%,rgba(255,255,255,.06) 100%) !important;
+      backdrop-filter:blur(24px) saturate(185%) !important;
+      -webkit-backdrop-filter:blur(24px) saturate(185%) !important;
+      border:1px solid rgba(255,255,255,.17) !important;
+      box-shadow:inset 0 1px 0.5px rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.26) !important;
+    }
+    body.liquid-glass #automation-settings-dialog::part(dialog),
+    body.liquid-glass #automation-settings-dialog::part(scrim),
+    body.liquid-glass #keybox-repo-dialog::part(dialog),
+    body.liquid-glass #keybox-repo-dialog::part(scrim){
+      background:
+        radial-gradient(640px circle at 10% 6%, rgba(var(--accent-rgb,0,214,143),.22), transparent 55%),
+        radial-gradient(560px circle at 92% 20%, rgba(92,148,255,.18), transparent 52%),
+        radial-gradient(680px circle at 76% 86%, rgba(var(--accent-rgb,0,214,143),.14), transparent 58%),
+        radial-gradient(520px circle at 16% 84%, rgba(168,118,255,.14), transparent 55%),
+        #0b0c12 !important;
+    }
+    body.liquid-glass #automation-settings-dialog [slot="headline"],
+    body.liquid-glass #keybox-repo-dialog [slot="headline"]{
+      background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 100%) !important;
+      backdrop-filter:blur(28px) saturate(190%) !important;
+      -webkit-backdrop-filter:blur(28px) saturate(190%) !important;
+      border-bottom:1px solid rgba(255,255,255,.15) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 20px rgba(0,0,0,.20);
+    }
+    body.liquid-glass #automation-settings-dialog .setting-section{
+      background:linear-gradient(155deg,rgba(255,255,255,.105) 0%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.055) 100%) !important;
+      backdrop-filter:blur(26px) saturate(190%) !important;
+      -webkit-backdrop-filter:blur(26px) saturate(190%) !important;
+      border:1px solid rgba(255,255,255,.18) !important;
+      box-shadow:inset 0 1px 0.5px rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.30) !important;
+      border-radius:18px !important;
+    }
+    body.liquid-glass #automation-settings-dialog .repo-hero-card{
+      background:linear-gradient(145deg,rgba(var(--accent-rgb,0,214,143),.22) 0%,rgba(var(--accent-rgb,0,214,143),.08) 55%,rgba(255,255,255,.06) 100%) !important;
+      backdrop-filter:blur(26px) saturate(200%) !important;
+      -webkit-backdrop-filter:blur(26px) saturate(200%) !important;
+      border:1px solid rgba(var(--accent-rgb,0,214,143),.42) !important;
+      box-shadow:inset 0 1px 0.5px rgba(255,255,255,.32),0 10px 28px rgba(0,0,0,.28) !important;
+      border-radius:18px !important;
+    }
+    body.liquid-glass #automation-settings-dialog .setting-row,
+    body.liquid-glass #automation-settings-dialog .inline-interval-wrap,
+    body.liquid-glass #automation-settings-dialog .custom-kb-pill,
+    body.liquid-glass #automation-settings-dialog .region-expand{
+      background:linear-gradient(155deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 100%) !important;
+      border:1px solid rgba(255,255,255,.14) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.18) !important;
+      border-radius:13px !important;
+    }
+    body.liquid-glass #automation-settings-dialog .interval-input,
+    body.liquid-glass #automation-settings-dialog .unit-toggle,
+    body.liquid-glass #automation-settings-dialog .interval-chip{
+      background:rgba(255,255,255,.07) !important;
+      border:1px solid rgba(255,255,255,.16) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.16) !important;
+    }
+    body.liquid-glass #automation-settings-dialog .manual-actions md-filled-button{
+      background:linear-gradient(145deg,rgba(var(--accent-rgb,0,214,143),.24) 0%,rgba(var(--accent-rgb,0,214,143),.10) 100%) !important;
+      backdrop-filter:blur(16px) !important;
+      -webkit-backdrop-filter:blur(16px) !important;
+      border-color:rgba(var(--accent-rgb,0,214,143),.48) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.26) !important;
+    }
+    body.liquid-glass #automation-settings-dialog .manual-actions md-outlined-button{
+      background:linear-gradient(155deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 100%) !important;
+      backdrop-filter:blur(16px) !important;
+      -webkit-backdrop-filter:blur(16px) !important;
+      --md-outlined-button-outline-color:rgba(255,255,255,.20);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.18) !important;
+    }
+    body.liquid-glass #automation-settings-dialog .accent-spectrum-bar{
+      border:1px solid rgba(255,255,255,.32) !important;
+      box-shadow:inset 0 1px 4px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.24) !important;
+    }
+    body.liquid-glass md-dialog:not(#automation-settings-dialog):not(#keybox-repo-dialog)::part(dialog){
+      background:linear-gradient(160deg,rgba(28,30,42,.74) 0%,rgba(16,18,26,.68) 100%) !important;
+      backdrop-filter:blur(30px) saturate(190%) !important;
+      -webkit-backdrop-filter:blur(30px) saturate(190%) !important;
+      border:1px solid rgba(255,255,255,.20) !important;
+      box-shadow:inset 0 1px 0.5px rgba(255,255,255,.26),0 18px 48px rgba(0,0,0,.48) !important;
+    }
+    @media(prefers-color-scheme:light){
+      body.liquid-glass,
+      body.liquid-glass #automation-settings-dialog::part(dialog),
+      body.liquid-glass #automation-settings-dialog::part(scrim),
+      body.liquid-glass #keybox-repo-dialog::part(dialog),
+      body.liquid-glass #keybox-repo-dialog::part(scrim){
+        background:
+          radial-gradient(600px circle at 12% 8%, rgba(var(--accent-rgb,0,214,143),.18), transparent 55%),
+          radial-gradient(540px circle at 90% 22%, rgba(92,148,255,.15), transparent 52%),
+          #eef1f7 !important;
+      }
+      body.liquid-glass #automation-settings-dialog .setting-section,
+      body.liquid-glass #automation-settings-dialog .setting-row,
+      body.liquid-glass #automation-settings-dialog .inline-interval-wrap,
+      body.liquid-glass #automation-settings-dialog .custom-kb-pill,
+      body.liquid-glass .health-banner,
+      body.liquid-glass .card.card-alpha{
+        background:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.45) 100%) !important;
+        border-color:rgba(255,255,255,.78) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(15,23,42,.08) !important;
+      }
+    }
+    #automation-settings-dialog .setting-hint{margin-top:2px !important;padding:0 2px;font-size:11.5px !important;color:rgba(255,255,255,.5);opacity:1 !important}
+    #automation-settings-dialog [slot="actions"]{display:none !important}
+
+    /* Keybox Repo hero card & full-screen browser window */
+    #automation-settings-dialog .repo-hero-card{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(var(--accent-rgb,0,214,143),.09);border:1px solid rgba(var(--accent-rgb,0,214,143),.32);color:var(--md-sys-color-on-surface,#f2f2f7);text-align:left;cursor:pointer;box-sizing:border-box;font-family:inherit;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+    #automation-settings-dialog .repo-hero-card:hover{background:rgba(var(--accent-rgb,0,214,143),.14);border-color:rgba(var(--accent-rgb,0,214,143),.52)}
+    #automation-settings-dialog .repo-hero-card:active{transform:scale(.985)}
+    #automation-settings-dialog .repo-hero-icon{width:38px;height:38px;border-radius:11px;background:rgba(var(--accent-rgb,0,214,143),.16);border:1px solid rgba(var(--accent-rgb,0,214,143),.3);color:rgb(var(--accent-rgb,0,214,143));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #automation-settings-dialog .repo-hero-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+    #automation-settings-dialog .repo-hero-title{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;line-height:1.2}
+    #automation-settings-dialog .repo-hero-badge{font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:rgba(var(--accent-rgb,0,214,143),.18);color:rgb(var(--accent-rgb,0,214,143));text-transform:uppercase}
+    #automation-settings-dialog .repo-hero-url{font-size:12px;color:rgba(255,255,255,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #automation-settings-dialog .repo-hero-chevron{color:rgba(255,255,255,.55);flex-shrink:0}
+
+    #keybox-repo-dialog{--md-dialog-container-shape:0px;--md-dialog-container-color:var(--md-sys-color-surface,#13131a);width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh}
+    #keybox-repo-dialog::part(dialog){position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;min-width:100vw;min-height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:none;border-radius:0;box-shadow:none;background:var(--md-sys-color-surface,#13131a);animation:fadeInPage .2s ease-out;display:flex;flex-direction:column}
+    #keybox-repo-dialog::part(scrim){background:var(--md-sys-color-surface,#13131a);opacity:1}
+    #keybox-repo-dialog [slot="headline"]{padding:calc(var(--window-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);background:var(--md-sys-color-surface,#13131a);display:flex;align-items:center;gap:10px;flex-shrink:0}
+    #keybox-repo-dialog .repo-bar-btn{width:36px;height:36px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--md-sys-color-on-surface,#f2f2f7);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s ease,border-color .15s ease}
+    #keybox-repo-dialog .repo-bar-btn:hover{background:rgba(255,255,255,.11);border-color:rgba(var(--accent-rgb,0,214,143),.35)}
+    #keybox-repo-dialog .repo-bar-btn:active{transform:scale(.94)}
+    #keybox-repo-dialog .repo-bar-title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+    #keybox-repo-dialog .repo-bar-title{font-size:15.5px;font-weight:700;color:var(--md-sys-color-on-surface,#f2f2f7);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #keybox-repo-dialog .repo-bar-url{font-size:11px;color:rgba(255,255,255,.52);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #keybox-repo-dialog [slot="content"]{padding:0 !important;margin:0 !important;flex:1 1 auto;height:calc(100dvh - 60px - var(--window-inset-top,0px));max-height:calc(100dvh - 60px - var(--window-inset-top,0px));min-height:0;overflow:hidden;display:block;background:var(--md-sys-color-surface,#13131a)}
+    #keybox-repo-iframe{width:100%;height:100%;border:0;background:#0b0c12;display:block}
+    #keybox-repo-dialog [slot="actions"]{display:none !important}
+
+    @media(prefers-color-scheme:light){
+      #automation-settings-dialog::part(dialog),#automation-settings-dialog::part(scrim),#automation-settings-dialog [slot="headline"],
+      #keybox-repo-dialog::part(dialog),#keybox-repo-dialog::part(scrim),#keybox-repo-dialog [slot="headline"]{background:#f6f6fa}
+      #automation-settings-dialog [slot="headline"],#keybox-repo-dialog [slot="headline"]{border-color:rgba(0,0,0,.08)}
+      #automation-settings-dialog .page-back-btn,#keybox-repo-dialog .repo-bar-btn{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.10)}
+      #automation-settings-dialog .repo-hero-url,#keybox-repo-dialog .repo-bar-url,#automation-settings-dialog .repo-hero-chevron{color:rgba(0,0,0,.55)}
+      #automation-settings-dialog .setting-section{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.08)}
+      #automation-settings-dialog .setting-header{color:rgba(0,0,0,.62)}
+      #automation-settings-dialog .setting-row,#automation-settings-dialog .source-card,#automation-settings-dialog .interval-chip,#automation-settings-dialog .interval-input,#automation-settings-dialog .unit-toggle,#automation-settings-dialog .region-expand,#automation-settings-dialog .custom-kb-pill,#automation-settings-dialog .inline-interval-wrap{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.09)}
+      #automation-settings-dialog .custom-kb-divider{background:rgba(0,0,0,.12)}
+      #automation-settings-dialog .source-card .source-desc,#automation-settings-dialog .setting-hint,#automation-settings-dialog .setting-row-sub{color:rgba(0,0,0,.55)}
+    }
   </style>
 </head>
 <body>
@@ -81,14 +350,16 @@
                 <span class="header-subtitle">by <span class="enhancer-name">Abhishek Babu</span></span>
             </div>
         </div>
-        <md-icon-button class="search-button search-bg" id="search-button">
-            <md-icon>search</md-icon>
-        </md-icon-button>
-        <div class="menu">
-            <md-icon-button id="menu-button">
-                <md-icon>more_vert</md-icon>
+        <div class="header-actions">
+            <md-icon-button class="search-button search-bg" id="search-button">
+                <md-icon>search</md-icon>
             </md-icon-button>
-            <md-menu id="menu-options" anchor="menu-button">
+            <span class="header-actions-divider" aria-hidden="true"></span>
+            <div class="menu">
+                <md-icon-button id="menu-button">
+                    <md-icon>more_vert</md-icon>
+                </md-icon-button>
+                <md-menu id="menu-options" anchor="menu-button">
                 <md-menu-item id="auto-add-apps">
                     <div slot="headline">Auto-Add New Apps</div>
                     <div slot="end" class="custom-toggle" id="auto-add-apps-toggle">
@@ -153,6 +424,7 @@
                 </md-sub-menu>
                 <md-menu-item id="about" data-i18n="menu_about"></md-menu-item>
             </md-menu>
+            </div>
         </div>
         <md-outlined-text-field class="search-input" id="search" data-i18n="search_bar_search_placeholder" placeholder="Search">
             <md-icon slot="trailing-icon" id="clear-btn">close</md-icon>
@@ -423,94 +695,94 @@
         <md-dialog id="automation-settings-dialog">
             <div slot="headline">
                 <div class="sheet-handle"></div>
+                <button type="button" class="page-back-btn" id="keybox-page-back" aria-label="Back">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <div class="sheet-title">Keybox &amp; Automation</div>
             </div>
             <div slot="content" class="automation-content">
+                <button type="button" class="repo-hero-card" id="open-keybox-repo">
+                    <div class="repo-hero-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="2" y1="12" x2="22" y2="12"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                    </div>
+                    <div class="repo-hero-text">
+                        <div class="repo-hero-title">Keybox Repo <span class="repo-hero-badge">T.A.K.R.</span></div>
+                        <div class="repo-hero-url">https://keybox.kowx712.cc/</div>
+                    </div>
+                    <svg class="repo-hero-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
                 <div class="setting-section">
                     <div class="setting-header" data-i18n="automation_keybox_header">Keybox Auto-Fetch</div>
                     <div class="setting-row">
-                        <span data-i18n="automation_enable">Enable</span>
+                        <div class="setting-row-text">
+                            <span class="setting-row-title">Auto-Fetch Valid Keybox</span>
+                            <span class="setting-row-sub">Replaces current keybox only if expired or revoked</span>
+                        </div>
                         <div class="custom-toggle" id="keybox-auto-toggle">
                             <div class="toggle-track">
                                 <div class="toggle-thumb"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="source-grid" id="keybox-source-grid">
-                        <button class="source-card" data-value="takr" data-alias="yurikey">
-                            <div class="source-icon" style="--icon-color: #00D68F;">
-                                <md-icon>verified_user</md-icon>
+
+                    <div class="inline-interval-wrap">
+                        <div class="inline-interval-head">
+                            <span>Check Interval</span>
+                            <span id="current-interval" class="interval-badge"></span>
+                        </div>
+                        <div class="interval-custom" id="interval-custom-row">
+                            <input type="number" id="interval-custom-input" min="1" placeholder="Custom" data-i18n="automation_interval_custom" class="interval-input">
+                            <div class="unit-toggle" id="interval-unit-toggle">
+                                <button class="unit-btn" data-mult="60">min</button>
+                                <button class="unit-btn selected" data-mult="3600">hr</button>
+                                <button class="unit-btn" data-mult="86400">day</button>
                             </div>
-                            <div class="source-name">TAKR</div>
-                            <div class="source-desc" data-i18n="automation_src_primary">kowx712.cc (Mirror)</div>
-                            <div class="source-check"><md-icon>check_circle</md-icon></div>
-                        </button>
-                        <button class="source-card" data-value="meow" data-alias="upstream">
-                            <div class="source-icon" style="--icon-color: #FF9800;">
-                                <md-icon>cloud_download</md-icon>
-                            </div>
-                            <div class="source-name">MeowDump</div>
-                            <div class="source-desc" data-i18n="automation_src_mirror">Integrity-Box</div>
-                            <div class="source-check"><md-icon>check_circle</md-icon></div>
-                        </button>
-                        <button class="source-card" data-value="custom" id="custom-url-card">
-                            <div class="source-icon" style="--icon-color: #4FC3F7;">
-                                <md-icon>link</md-icon>
-                            </div>
-                            <div class="source-name">Custom URL</div>
-                            <div class="source-desc" data-i18n="automation_src_custom">Remote URL</div>
-                            <div class="source-check"><md-icon>check_circle</md-icon></div>
-                        </button>
-                        <button class="source-card" id="paste-xml-btn" data-action="true">
-                            <div class="source-icon" style="--icon-color: #B388FF;">
-                                <md-icon>content_paste</md-icon>
-                            </div>
-                            <div class="source-name">Paste XML</div>
-                            <div class="source-desc" data-i18n="automation_src_paste">Direct paste</div>
-                            <div class="source-check"><md-icon>check_circle</md-icon></div>
-                        </button>
-                        <button class="source-card" id="customkb" data-action="true">
-                            <div class="source-icon" style="--icon-color: #81C784;">
-                                <md-icon>folder_open</md-icon>
-                            </div>
-                            <div class="source-name">Browse File</div>
-                            <div class="source-desc" data-i18n="automation_src_file">Select .xml</div>
-                            <div class="source-check"><md-icon>check_circle</md-icon></div>
-                        </button>
+                            <button class="interval-chip interval-set-btn" id="interval-custom-set" data-i18n="automation_interval_set">Set</button>
+                        </div>
                     </div>
 
-                    <!-- Stubs for bundled JS hard-references to legacy aospkb and devicekb buttons -->
-                    <div style="display: none !important;" aria-hidden="true">
+                    <!-- Hidden stubs kept only for legacy bundled JS ID lookups -->
+                    <div style="display:none!important" aria-hidden="true">
+                        <div id="keybox-source-grid">
+                            <button class="source-card" data-value="takr" data-alias="yurikey"></button>
+                            <button class="source-card" data-value="meow" data-alias="upstream"></button>
+                            <button class="source-card" data-value="custom" id="custom-url-card"></button>
+                        </div>
                         <button id="devicekb"></button>
                         <button id="aospkb"></button>
-                    </div>
-
-                    <!-- Custom URL Input Section -->
-                    <div id="custom-url-section" style="display: none; margin-top: 10px;">
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <md-outlined-text-field id="custom-url-field" label="Custom Keybox URL" placeholder="https://.../keybox.xml" style="flex: 1;" autocapitalize="none"></md-outlined-text-field>
-                            <md-filled-tonal-button id="save-custom-url-btn">Save</md-filled-tonal-button>
+                        <div id="custom-url-section">
+                            <md-outlined-text-field id="custom-url-field"></md-outlined-text-field>
+                            <md-filled-tonal-button id="save-custom-url-btn"></md-filled-tonal-button>
                         </div>
+                        <div id="keybox-interval-grid"></div>
                     </div>
                 </div>
 
                 <div class="setting-section">
-                    <div class="setting-header"><span data-i18n="automation_interval_header">Fetch Interval</span> <span id="current-interval" class="interval-badge"></span></div>
-                    <div class="interval-grid" id="keybox-interval-grid">
-                        <button class="interval-chip" data-seconds="3600">1h</button>
-                        <button class="interval-chip" data-seconds="21600">6h</button>
-                        <button class="interval-chip" data-seconds="43200">12h</button>
-                        <button class="interval-chip" data-seconds="86400">24h</button>
-                        <button class="interval-chip" data-seconds="259200">3d</button>
-                        <button class="interval-chip" data-seconds="604800">7d</button>
-                    </div>
-                    <div class="interval-custom" id="interval-custom-row">
-                        <input type="number" id="interval-custom-input" min="1" placeholder="Custom" data-i18n="automation_interval_custom" class="interval-input">
-                        <div class="unit-toggle" id="interval-unit-toggle">
-                            <button class="unit-btn" data-mult="60">min</button>
-                            <button class="unit-btn selected" data-mult="3600">hr</button>
-                            <button class="unit-btn" data-mult="86400">day</button>
-                        </div>
-                        <button class="interval-chip interval-set-btn" id="interval-custom-set" data-i18n="automation_interval_set">Set</button>
+                    <div class="setting-header">Custom Keybox</div>
+                    <div class="custom-kb-pill">
+                        <button type="button" class="custom-kb-action" id="customkb" data-action="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            <span>Load .xml</span>
+                        </button>
+                        <span class="custom-kb-divider" aria-hidden="true"></span>
+                        <button type="button" class="custom-kb-action" id="paste-xml-btn" data-action="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                            </svg>
+                            <span>Paste XML</span>
+                        </button>
                     </div>
                 </div>
 
@@ -518,15 +790,15 @@
                     <div class="setting-header" data-i18n="automation_manual_header">Manual Actions</div>
                     <div class="manual-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <md-filled-button id="fetch-keybox-now">
-                            <md-icon slot="icon">cloud_sync</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             <span data-i18n="automation_fetch_key">Fetch Key</span>
                         </md-filled-button>
                         <md-outlined-button id="backup-keybox-now">
-                            <md-icon slot="icon">archive</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
                             <span>Backup</span>
                         </md-outlined-button>
                         <md-outlined-button id="restore-keybox-now">
-                            <md-icon slot="icon">restore</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                             <span>Restore</span>
                         </md-outlined-button>
                     </div>
@@ -542,9 +814,24 @@
                             </div>
                         </div>
                     </div>
+                    <div class="inline-interval-wrap">
+                        <div class="inline-interval-head">
+                            <span>Check Interval</span>
+                            <span id="patch-current-interval" class="interval-badge">24h</span>
+                        </div>
+                        <div class="interval-custom">
+                            <input type="number" id="patch-interval-input" min="1" placeholder="Custom" class="interval-input">
+                            <div class="unit-toggle" id="patch-interval-unit">
+                                <button type="button" class="unit-btn" data-mult="60">min</button>
+                                <button type="button" class="unit-btn selected" data-mult="3600">hr</button>
+                                <button type="button" class="unit-btn" data-mult="86400">day</button>
+                            </div>
+                            <button type="button" class="interval-chip interval-set-btn" id="patch-interval-set">Set</button>
+                        </div>
+                    </div>
                     <div class="manual-actions" style="margin-top: 8px;">
                         <md-filled-button id="set-patch-now">
-                            <md-icon slot="icon">security</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                             <span data-i18n="automation_set_patch">Set Patch</span>
                         </md-filled-button>
                     </div>
@@ -560,13 +847,28 @@
                             </div>
                         </div>
                     </div>
+                    <div class="inline-interval-wrap">
+                        <div class="inline-interval-head">
+                            <span>Check Interval</span>
+                            <span id="pif-current-interval" class="interval-badge">24h</span>
+                        </div>
+                        <div class="interval-custom">
+                            <input type="number" id="pif-interval-input" min="1" placeholder="Custom" class="interval-input">
+                            <div class="unit-toggle" id="pif-interval-unit">
+                                <button type="button" class="unit-btn" data-mult="60">min</button>
+                                <button type="button" class="unit-btn selected" data-mult="3600">hr</button>
+                                <button type="button" class="unit-btn" data-mult="86400">day</button>
+                            </div>
+                            <button type="button" class="interval-chip interval-set-btn" id="pif-interval-set">Set</button>
+                        </div>
+                    </div>
                     <div class="manual-actions" style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
                         <md-filled-button id="fetch-pif-now">
-                            <md-icon slot="icon">fingerprint</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
                             <span>Fetch Fingerprint</span>
                         </md-filled-button>
                         <md-outlined-button id="kill-gms-now">
-                            <md-icon slot="icon">restart_alt</md-icon>
+                            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                             <span>Restart GMS</span>
                         </md-outlined-button>
                     </div>
@@ -606,7 +908,22 @@
                             </div>
                         </div>
                     </div>
-                    <div class="accent-picker" id="accent-picker"></div>
+                    <div class="setting-row">
+                        <div class="setting-row-text">
+                            <span class="setting-row-title">Liquid Glass</span>
+                            <span class="setting-row-sub">Apple-style frosted translucent UI</span>
+                        </div>
+                        <div class="custom-toggle" id="liquid-glass-toggle">
+                            <div class="toggle-track">
+                                <div class="toggle-thumb"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accent-picker" id="accent-picker">
+                        <div class="accent-spectrum-bar" id="accent-spectrum-bar" role="slider" aria-label="Accent Color Picker" aria-valuemin="0" aria-valuemax="360" aria-valuenow="160" tabindex="0">
+                            <div class="accent-spectrum-thumb" id="accent-spectrum-thumb"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="setting-section">
@@ -628,6 +945,37 @@
             </div>
             <div slot="actions">
                 <md-text-button id="close-automation-settings" data-i18n="functional_button_close">Close</md-text-button>
+            </div>
+        </md-dialog>
+
+        <!-- Keybox Repo Full-Screen Window -->
+        <md-dialog id="keybox-repo-dialog">
+            <div slot="headline">
+                <button type="button" class="repo-bar-btn" id="keybox-repo-back" aria-label="Back">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <div class="repo-bar-title-wrap">
+                    <div class="repo-bar-title">Keybox Repo</div>
+                    <div class="repo-bar-url">https://keybox.kowx712.cc/</div>
+                </div>
+                <button type="button" class="repo-bar-btn" id="keybox-repo-refresh" aria-label="Refresh" title="Refresh catalog">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                </button>
+                <button type="button" class="repo-bar-btn" id="keybox-repo-external" aria-label="Open in Browser" title="Open in Browser">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                </button>
+            </div>
+            <div slot="content">
+                <iframe id="keybox-repo-iframe" title="Keybox Repo" frameborder="0" allow="clipboard-read *; clipboard-write *"></iframe>
             </div>
         </md-dialog>
 
@@ -893,59 +1241,87 @@
                         return;
                     }
                     const r = await ksuExec(`
-                        mv -f /data/adb/tricky_store/keybox.xml /data/adb/tricky_store/keybox.xml.bak 2>/dev/null
+                        mkdir -p /data/adb/tricky_store
+                        [ -f /data/adb/tricky_store/keybox.xml ] && cp -f /data/adb/tricky_store/keybox.xml /data/adb/tricky_store/keybox.xml.bak 2>/dev/null || true
                         cat << 'KB_EOF' > /data/adb/tricky_store/keybox.xml
 ${xml}
 KB_EOF
                         chmod 644 /data/adb/tricky_store/keybox.xml
+                        if [ -d /data/adb/teesim ]; then
+                            [ -f /data/adb/teesim/keybox.xml ] && cp -f /data/adb/teesim/keybox.xml /data/adb/teesim/keybox.xml.bak 2>/dev/null || true
+                            cp -f /data/adb/tricky_store/keybox.xml /data/adb/teesim/keybox.xml
+                            chmod 644 /data/adb/teesim/keybox.xml
+                        fi
                     `);
                     if (r.errno === 0) {
                         pasteDlg.close();
                         pasteTextarea.value = '';
-                        if (typeof window.y === 'function') window.y('Keybox XML Applied Successfully!');
+                        if (typeof window.y === 'function') window.y('Keybox XML Applied Successfully!', false);
                         watchKeyboxBadge();
                     } else {
-                        if (typeof window.y === 'function') window.y('Failed to write keybox.xml', false);
+                        if (typeof window.y === 'function') window.y('Failed to write keybox.xml', true);
                     }
                 });
             }
 
-            // Backup & Restore handlers
+            // Backup & Restore handlers (TrickyStore + TEESimulator v4.0)
             const backupBtn = document.getElementById('backup-keybox-now');
             const restoreBtn = document.getElementById('restore-keybox-now');
 
             if (backupBtn) {
                 backupBtn.addEventListener('click', async () => {
-                    const r = await ksuExec(`cp -f /data/adb/tricky_store/keybox.xml /data/adb/tricky_store/keybox.xml.bak`);
+                    const r = await ksuExec(`
+                        OK=0
+                        if [ -f /data/adb/tricky_store/keybox.xml ]; then
+                            cp -f /data/adb/tricky_store/keybox.xml /data/adb/tricky_store/keybox.xml.bak && OK=1
+                        fi
+                        if [ -f /data/adb/teesim/keybox.xml ]; then
+                            cp -f /data/adb/teesim/keybox.xml /data/adb/teesim/keybox.xml.bak && OK=1
+                        fi
+                        [ "$OK" -eq 1 ]
+                    `);
                     if (r.errno === 0) {
-                        if (typeof window.y === 'function') window.y('Keybox Backup Created!');
+                        if (typeof window.y === 'function') window.y('Keybox Backup Created!', false);
                     } else {
-                        if (typeof window.y === 'function') window.y('Backup failed: keybox.xml not found', false);
+                        if (typeof window.y === 'function') window.y('Backup failed: keybox.xml not found', true);
                     }
                 });
             }
 
             if (restoreBtn) {
                 restoreBtn.addEventListener('click', async () => {
-                    const r = await ksuExec(`cp -f /data/adb/tricky_store/keybox.xml.bak /data/adb/tricky_store/keybox.xml`);
+                    const r = await ksuExec(`
+                        OK=0
+                        if [ -f /data/adb/tricky_store/keybox.xml.bak ]; then
+                            cp -f /data/adb/tricky_store/keybox.xml.bak /data/adb/tricky_store/keybox.xml && chmod 644 /data/adb/tricky_store/keybox.xml && OK=1
+                        fi
+                        if [ -f /data/adb/teesim/keybox.xml.bak ]; then
+                            cp -f /data/adb/teesim/keybox.xml.bak /data/adb/teesim/keybox.xml && chmod 644 /data/adb/teesim/keybox.xml && OK=1
+                        elif [ "$OK" -eq 1 ] && [ -d /data/adb/teesim ]; then
+                            cp -f /data/adb/tricky_store/keybox.xml /data/adb/teesim/keybox.xml && chmod 644 /data/adb/teesim/keybox.xml
+                        fi
+                        [ "$OK" -eq 1 ]
+                    `);
                     if (r.errno === 0) {
-                        if (typeof window.y === 'function') window.y('Keybox Restored from Backup!');
+                        if (typeof window.y === 'function') window.y('Keybox Restored from Backup!', false);
                         watchKeyboxBadge();
                     } else {
-                        if (typeof window.y === 'function') window.y('Restore failed: no backup found', false);
+                        if (typeof window.y === 'function') window.y('Restore failed: no backup found', true);
                     }
                 });
             }
 
             // PIF Auto-Fetch toggle and actions
+            const TA_BIN = 'p=TA_enhanced;[ -d /data/adb/modules/.TA_enhanced ]&&p=.TA_enhanced;a=$(uname -m);case "$a" in aarch64|arm64)arch=arm64-v8a;;x86_64)arch=x86_64;;i*86|x86)arch=x86;;*)arch=armeabi-v7a;;esac;/data/adb/modules/$p/bin/$arch/ta-enhanced';
             const pifToggle = document.getElementById('pif-auto-toggle');
             const fetchPifBtn = document.getElementById('fetch-pif-now');
             const killGmsBtn = document.getElementById('kill-gms-now');
 
             const refreshPifState = async () => {
                 if (!pifToggle) return;
-                const r = await ksuExec(`ta-enhanced config get pif.auto_update 2>/dev/null || echo true`);
-                const active = !r.stdout || r.stdout.trim() !== 'false';
+                const r = await ksuExec(`${TA_BIN} config get pif.auto_update 2>/dev/null`);
+                const val = (r.stdout || '').trim().toLowerCase();
+                const active = r.errno === 0 ? (val !== 'false' && val !== '0') : true;
                 setOn(pifToggle, active);
             };
 
@@ -954,9 +1330,14 @@ KB_EOF
                     const currentlyOn = isOn(pifToggle);
                     const next = !currentlyOn;
                     setOn(pifToggle, next);
-                    await ksuExec(`ta-enhanced config set pif.auto_update ${next}`);
+                    const r = await ksuExec(`${TA_BIN} config set pif.auto_update ${next}`);
+                    if (r.errno !== 0) {
+                        setOn(pifToggle, currentlyOn);
+                        if (typeof window.y === 'function') window.y('Failed to save PIF setting', true);
+                        return;
+                    }
                     if (typeof window.y === 'function') {
-                        window.y(next ? 'PIF auto-fetch enabled' : 'PIF auto-fetch disabled');
+                        window.y(next ? 'PIF auto-fetch enabled' : 'PIF auto-fetch disabled', false);
                     }
                 });
             }
@@ -964,9 +1345,9 @@ KB_EOF
             if (fetchPifBtn) {
                 fetchPifBtn.addEventListener('click', async () => {
                     if (typeof window.y === 'function') window.y('Fetching latest PIF fingerprint...', false, 2000);
-                    const r = await ksuExec(`ta-enhanced pif fetch 2>&1`);
+                    const r = await ksuExec(`${TA_BIN} pif fetch 2>&1`);
                     if (r.errno === 0) {
-                        if (typeof window.y === 'function') window.y('PIF Fingerprint Applied & GMS Restarted!');
+                        if (typeof window.y === 'function') window.y('PIF Fingerprint Applied & GMS Restarted!', false);
                     } else {
                         if (typeof window.y === 'function') window.y('Failed to fetch PIF fingerprint', true);
                     }
@@ -976,9 +1357,76 @@ KB_EOF
             if (killGmsBtn) {
                 killGmsBtn.addEventListener('click', async () => {
                     await ksuExec(`killall -9 com.google.android.gms.unstable 2>/dev/null; killall com.google.android.gms 2>/dev/null`);
-                    if (typeof window.y === 'function') window.y('Google Play Services Restarted!');
+                    if (typeof window.y === 'function') window.y('Google Play Services Restarted!', false);
                 });
             }
+
+            // Custom interval controls for Security Patch & PIF Auto-Fetch
+            const fmtInterval = (secs) => {
+                const n = Number(secs) || 86400;
+                if (n % 86400 === 0) return `${n / 86400}d`;
+                if (n % 3600 === 0) return `${n / 3600}h`;
+                if (n % 60 === 0) return `${n / 60}m`;
+                return `${n}s`;
+            };
+            const setupCustomInterval = ({ key, badgeId, inputId, unitId, setBtnId }) => {
+                const badge = document.getElementById(badgeId);
+                const input = document.getElementById(inputId);
+                const unitWrap = document.getElementById(unitId);
+                const setBtn = document.getElementById(setBtnId);
+                if (!input || !unitWrap || !setBtn) return () => {};
+
+                unitWrap.querySelectorAll('.unit-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        unitWrap.querySelectorAll('.unit-btn').forEach((b) => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                    });
+                });
+
+                const refresh = async () => {
+                    const r = await ksuExec(`${TA_BIN} config get ${key} 2>/dev/null`);
+                    const secs = parseInt((r.stdout || '').trim(), 10);
+                    if (r.errno === 0 && secs > 0 && badge) {
+                        badge.textContent = fmtInterval(secs);
+                    }
+                };
+
+                setBtn.addEventListener('click', async () => {
+                    const raw = parseInt(input.value, 10);
+                    if (!raw || raw < 1) {
+                        if (typeof window.y === 'function') window.y('Enter a valid interval (>= 1)', true);
+                        return;
+                    }
+                    const selUnit = unitWrap.querySelector('.unit-btn.selected');
+                    const mult = selUnit ? parseInt(selUnit.dataset.mult, 10) : 3600;
+                    const secs = Math.max(60, raw * mult);
+                    const r = await ksuExec(`${TA_BIN} config set ${key} ${secs}`);
+                    if (r.errno === 0) {
+                        if (badge) badge.textContent = fmtInterval(secs);
+                        input.value = '';
+                        if (typeof window.y === 'function') window.y(`Interval set to ${fmtInterval(secs)}`, false);
+                    } else if (typeof window.y === 'function') {
+                        window.y('Failed to save interval', true);
+                    }
+                });
+
+                refresh();
+                return refresh;
+            };
+            const refreshPatchInterval = setupCustomInterval({
+                key: 'security_patch.interval',
+                badgeId: 'patch-current-interval',
+                inputId: 'patch-interval-input',
+                unitId: 'patch-interval-unit',
+                setBtnId: 'patch-interval-set',
+            });
+            const refreshPifInterval = setupCustomInterval({
+                key: 'pif.interval',
+                badgeId: 'pif-current-interval',
+                inputId: 'pif-interval-input',
+                unitId: 'pif-interval-unit',
+                setBtnId: 'pif-interval-set',
+            });
 
             // About GitHub link override
             const ghBtn = document.getElementById('github');
@@ -999,6 +1447,8 @@ KB_EOF
                         refreshState();
                         syncCustomUrlVisibility();
                         refreshPifState();
+                        refreshPatchInterval();
+                        refreshPifInterval();
                     }
                 }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
             }
@@ -1009,7 +1459,7 @@ KB_EOF
     </script>
     <script>
     (function() {
-        const BIN_CMD = 'p=TA_enhanced;[ -d /data/adb/modules/.TA_enhanced ]&&p=.TA_enhanced;a=$(uname -m);arch=$([ "$a" = "aarch64" ]&&echo arm64-v8a||echo armeabi-v7a);/data/adb/modules/$p/bin/$arch/ta-enhanced';
+        const BIN_CMD = 'p=TA_enhanced;[ -d /data/adb/modules/.TA_enhanced ]&&p=.TA_enhanced;a=$(uname -m);case "$a" in aarch64|arm64)arch=arm64-v8a;;x86_64)arch=x86_64;;i*86|x86)arch=x86;;*)arch=armeabi-v7a;;esac;/data/adb/modules/$p/bin/$arch/ta-enhanced';
         function execCmd(cmd) {
             return new Promise((resolve) => {
                 if (typeof ksu === 'undefined' || typeof ksu.exec !== 'function') {
@@ -1103,7 +1553,319 @@ KB_EOF
                 }
             });
         }
-        const bootAll = () => { initAutoAddToggle(); initHmaRestore(); initFetchPif(); };
+        function initKeyboxPageBack() {
+            const backBtn = document.getElementById('keybox-page-back');
+            const dialog = document.getElementById('automation-settings-dialog');
+            const closeBtn = document.getElementById('close-automation-settings');
+            if (!backBtn || !dialog) return;
+            backBtn.addEventListener('click', () => {
+                if (closeBtn) closeBtn.click();
+                if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+            });
+        }
+        function initKeyboxRepo() {
+            const REPO_URL = 'https://keybox.kowx712.cc/';
+            const REPO_ORIGIN = 'https://keybox.kowx712.cc';
+
+            const openBtn = document.getElementById('open-keybox-repo');
+            const repoDialog = document.getElementById('keybox-repo-dialog');
+            const backBtn = document.getElementById('keybox-repo-back');
+            const refreshBtn = document.getElementById('keybox-repo-refresh');
+            const extBtn = document.getElementById('keybox-repo-external');
+            const iframe = document.getElementById('keybox-repo-iframe');
+            if (!openBtn || !repoDialog) return;
+
+            let handshakeTimer = null;
+            let handshakeAcked = false;
+            let handshakeAttempts = 0;
+            let installingFromRepo = false;
+
+            const notify = (msg, ok) => {
+                if (typeof window.showPrompt === 'function') window.showPrompt(msg, ok);
+                else if (typeof window.y === 'function') window.y(msg, !ok, 2500);
+            };
+
+            const stopHandshake = () => {
+                if (handshakeTimer) {
+                    clearInterval(handshakeTimer);
+                    handshakeTimer = null;
+                }
+            };
+
+            const startHandshake = () => {
+                stopHandshake();
+                handshakeAcked = false;
+                handshakeAttempts = 0;
+                const ping = () => {
+                    if (handshakeAcked || !iframe || !iframe.contentWindow || !repoDialog.open) {
+                        stopHandshake();
+                        return;
+                    }
+                    try {
+                        iframe.contentWindow.postMessage({ type: 'handshake' }, REPO_ORIGIN);
+                    } catch {}
+                    handshakeAttempts += 1;
+                    if (handshakeAttempts >= 30) stopHandshake();
+                };
+                ping();
+                handshakeTimer = setInterval(ping, 500);
+            };
+
+            const installFromUrl = async (rawUrl) => {
+                if (installingFromRepo) return;
+                let parsed;
+                try {
+                    parsed = new URL(rawUrl);
+                } catch {
+                    notify('Invalid keybox download URL', false);
+                    return;
+                }
+                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+                    notify('Blocked non-HTTP keybox URL', false);
+                    return;
+                }
+                if (typeof ksu === 'undefined' || typeof ksu.exec !== 'function') {
+                    notify('Preview mode: run on device to auto-set keybox', false);
+                    return;
+                }
+                installingFromRepo = true;
+                notify('Downloading & validating keybox…', true);
+                try {
+                    const tmp = '/data/local/tmp/ta_repo_keybox.xml';
+                    let downloaded = false;
+
+                    // Match upstream Tricky Addon: fetch XML in WebView first
+                    try {
+                        const res = await fetch(parsed.href);
+                        if (res.ok) {
+                            const xml = await res.text();
+                            if (xml && xml.includes('AndroidAttestation')) {
+                                const b64 = btoa(unescape(encodeURIComponent(xml)));
+                                const writeRes = await execCmd(`rm -f "${tmp}" && printf '%s' '${b64}' | base64 -d > "${tmp}"`);
+                                if (writeRes.errno === 0) downloaded = true;
+                            }
+                        }
+                    } catch {}
+
+                    let cmd;
+                    if (downloaded) {
+                        cmd = `${BIN_CMD} keybox set-custom "${tmp}"; RC=$?; rm -f "${tmp}"; exit $RC`;
+                    } else {
+                        const safeUrl = parsed.href.replace(/'/g, "'\\''");
+                        cmd = [
+                            `rm -f "${tmp}"`,
+                            `(curl -fsSL --max-time 25 '${safeUrl}' -o "${tmp}" || wget -qT 25 -O "${tmp}" '${safeUrl}')`,
+                            `[ -s "${tmp}" ] || { echo "EMPTY"; exit 2; }`,
+                            `${BIN_CMD} keybox set-custom "${tmp}"`,
+                            `RC=$?; rm -f "${tmp}"; exit $RC`,
+                        ].join('; ');
+                    }
+
+                    const { errno, stdout } = await execCmd(cmd);
+                    if (errno === 0) {
+                        notify('Keybox installed & synced to engine', true);
+                        if (typeof repoDialog.close === 'function') repoDialog.close();
+                        else repoDialog.open = false;
+                        stopHandshake();
+                    } else {
+                        notify(stdout.trim() || 'Keybox download or validation failed', false);
+                    }
+                } finally {
+                    installingFromRepo = false;
+                }
+            };
+
+            // Official KOWX712/Tricky-Addon iframe postMessage protocol
+            window.addEventListener('message', (event) => {
+                if (event.origin !== REPO_ORIGIN) return;
+                const data = event.data;
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'handshake_ack') {
+                    handshakeAcked = true;
+                    stopHandshake();
+                } else if (data.type === 'download' && typeof data.url === 'string') {
+                    installFromUrl(data.url);
+                } else if (data.type === 'error') {
+                    notify(`Repo error: ${data.error || 'download_failed'}`, false);
+                }
+            });
+
+            if (iframe) {
+                iframe.addEventListener('load', () => {
+                    if (repoDialog.open) startHandshake();
+                });
+            }
+
+            const sizeContent = () => {
+                const head = repoDialog.querySelector('[slot="headline"]');
+                const body = repoDialog.querySelector('[slot="content"]');
+                if (!body) return;
+                const h = Math.max(200, window.innerHeight - (head ? head.offsetHeight : 0));
+                body.style.height = `${h}px`;
+                body.style.maxHeight = `${h}px`;
+                if (iframe) iframe.style.height = `${h}px`;
+            };
+
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', () => {
+                    if (iframe) {
+                        iframe.setAttribute('src', REPO_URL);
+                        startHandshake();
+                    }
+                });
+            }
+
+            openBtn.addEventListener('click', () => {
+                if (iframe && !iframe.getAttribute('src')) {
+                    iframe.setAttribute('src', REPO_URL);
+                }
+                if (typeof repoDialog.show === 'function') repoDialog.show();
+                else repoDialog.open = true;
+                startHandshake();
+                requestAnimationFrame(() => { sizeContent(); setTimeout(sizeContent, 80); });
+            });
+            window.addEventListener('resize', () => { if (repoDialog.open) sizeContent(); });
+
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    stopHandshake();
+                    if (typeof repoDialog.close === 'function') repoDialog.close();
+                    else repoDialog.open = false;
+                });
+            }
+
+            if (extBtn) {
+                extBtn.addEventListener('click', async () => {
+                    if (typeof ksu !== 'undefined' && typeof ksu.exec === 'function') {
+                        await execCmd(`am start -a android.intent.action.VIEW -d "${REPO_URL}"`);
+                    } else {
+                        window.open(REPO_URL, '_blank', 'noopener,noreferrer');
+                    }
+                });
+            }
+        }
+        function initAccentSpectrum() {
+            const bar = document.getElementById('accent-spectrum-bar');
+            const thumb = document.getElementById('accent-spectrum-thumb');
+            const randToggle = document.getElementById('accent-randomize-toggle');
+            if (!bar || !thumb) return;
+
+            const STORE_KEY = 'tricky-accent-custom-hue';
+            const SAT = 88;
+            const LIT = 56;
+
+            const hslToRgb = (h, s, l) => {
+                s /= 100; l /= 100;
+                const k = (n) => (n + h / 30) % 12;
+                const a = s * Math.min(l, 1 - l);
+                const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+                return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+            };
+            const toHex = (r, g, b) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+
+            const applyHue = (hue, persist = true) => {
+                const clamped = Math.max(0, Math.min(360, Math.round(hue)));
+                const [r, g, b] = hslToRgb(clamped, SAT, LIT);
+                const hex = toHex(r, g, b);
+                const rgb = `${r}, ${g}, ${b}`;
+                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                const onAccent = luma > 160 ? '#111318' : '#ffffff';
+                const [r2, g2, b2] = hslToRgb((clamped + 22) % 360, SAT, Math.min(68, LIT + 6));
+                const grad = `linear-gradient(135deg, ${hex}, ${toHex(r2, g2, b2)})`;
+
+                const root = document.documentElement.style;
+                root.setProperty('--accent', hex);
+                root.setProperty('--accent-rgb', rgb);
+                root.setProperty('--gradient-primary', grad);
+                root.setProperty('--text-accent', hex);
+                root.setProperty('--text-on-accent', onAccent);
+                root.setProperty('--shadow-glow', `0 0 20px rgba(${rgb}, 0.3)`);
+                root.setProperty('--md-sys-color-primary', hex);
+
+                const pct = (clamped / 360) * 100;
+                thumb.style.left = `${pct}%`;
+                thumb.style.background = hex;
+                bar.setAttribute('aria-valuenow', String(clamped));
+
+                if (persist) {
+                    try {
+                        localStorage.setItem(STORE_KEY, String(clamped));
+                        localStorage.setItem('tricky-accent-random', 'false');
+                    } catch {}
+                    randToggle?.querySelector('.toggle-track')?.classList.remove('active');
+                }
+            };
+
+            const hueFromEvent = (e) => {
+                const rect = bar.getBoundingClientRect();
+                if (!rect.width) return 160;
+                const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+                return (x / rect.width) * 360;
+            };
+
+            let dragging = false;
+            bar.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                bar.classList.add('dragging');
+                try { bar.setPointerCapture(e.pointerId); } catch {}
+                applyHue(hueFromEvent(e), true);
+            });
+            bar.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                applyHue(hueFromEvent(e), true);
+            });
+            const endDrag = () => {
+                dragging = false;
+                bar.classList.remove('dragging');
+            };
+            bar.addEventListener('pointerup', endDrag);
+            bar.addEventListener('pointercancel', endDrag);
+
+            bar.addEventListener('keydown', (e) => {
+                const cur = parseInt(bar.getAttribute('aria-valuenow') || '160', 10);
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); applyHue(cur + 6, true); }
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); applyHue(cur - 6, true); }
+            });
+
+            // Restore saved custom hue (wait one tick so bundled JS preset init doesn't override)
+            const restore = () => {
+                try {
+                    const rand = localStorage.getItem('tricky-accent-random') === 'true';
+                    const saved = localStorage.getItem(STORE_KEY);
+                    if (!rand && saved !== null) {
+                        const h = parseInt(saved, 10);
+                        if (!isNaN(h)) applyHue(h, false);
+                    }
+                } catch {}
+            };
+            setTimeout(restore, 0);
+            setTimeout(restore, 120);
+        }
+        function initLiquidGlass() {
+            const toggle = document.getElementById('liquid-glass-toggle');
+            const track = toggle?.querySelector('.toggle-track');
+            const KEY = 'tricky-liquid-glass';
+            let enabled = true;
+            try {
+                const saved = localStorage.getItem(KEY);
+                if (saved !== null) enabled = saved === 'true';
+            } catch {}
+
+            const apply = (on) => {
+                document.body.classList.toggle('liquid-glass', !!on);
+                if (track) track.classList.toggle('active', !!on);
+            };
+            apply(enabled);
+
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    enabled = !document.body.classList.contains('liquid-glass');
+                    apply(enabled);
+                    try { localStorage.setItem(KEY, String(enabled)); } catch {}
+                });
+            }
+        }
+        const bootAll = () => { initAutoAddToggle(); initHmaRestore(); initFetchPif(); initKeyboxPageBack(); initKeyboxRepo(); initAccentSpectrum(); initLiquidGlass(); };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAll);
         else bootAll();
     })();

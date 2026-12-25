@@ -98,6 +98,12 @@ pub enum ConfigAction {
 #[derive(Subcommand)]
 pub enum KeyboxAction {
     Fetch,
+    Catalog,
+    #[command(name = "install-entry")]
+    InstallEntry {
+        source: String,
+        version: String,
+    },
     Validate { path: Option<String> },
     #[command(name = "set-custom")]
     SetCustom { path: String },
