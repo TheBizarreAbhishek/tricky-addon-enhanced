@@ -88,11 +88,35 @@ fn map_model_name(product: &str) -> (&'static str, &'static str) {
     }
 }
 
+const RANDOM_PIXEL_BETAS: &[&str] = &[
+    "akita_beta",
+    "tokay_beta",
+    "caiman_beta",
+    "komodo_beta",
+    "shiba_beta",
+    "husky_beta",
+    "lynx_beta",
+    "cheetah_beta",
+    "panther_beta",
+    "felix_beta",
+    "bluejay_beta",
+];
+
+fn pick_random_pixel() -> &'static str {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.subsec_nanos() as usize ^ (d.as_secs() as usize))
+        .unwrap_or(0);
+    let idx = (nanos ^ (std::process::id() as usize).wrapping_mul(2654435761)) % RANDOM_PIXEL_BETAS.len();
+    RANDOM_PIXEL_BETAS[idx]
+}
+
 pub fn fetch_flashstation(product_name: &str) -> Result<PifPayload> {
-    let product = if product_name.trim().is_empty() {
-        "akita_beta"
+    let trimmed = product_name.trim();
+    let product = if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("random") {
+        pick_random_pixel()
     } else {
-        product_name.trim()
+        trimmed
     };
 
     let url = format!("{GOOGLE_FLASHSTATION_BASE}?product={product}&key={GOOGLE_FLASHSTATION_KEY}");

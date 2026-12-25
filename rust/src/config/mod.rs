@@ -99,7 +99,7 @@ impl Default for PifConfig {
             auto_update: true,
             interval: 86400,
             source: "flashstation".into(),
-            target_device: "akita_beta".into(),
+            target_device: "random".into(),
             custom_url: String::new(),
             boot_retries: 5,
             kill_gms: true,
