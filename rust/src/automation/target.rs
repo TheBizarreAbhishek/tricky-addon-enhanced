@@ -110,12 +110,43 @@ pub fn sync_teesim_apps(entries: &[String]) -> anyhow::Result<bool> {
         }
     }
 
-    // Preserve multi-user entries (e.g. com.google.android.gms@150) when their
-    // base package is targeted or if not explicitly listed without @userId.
+    // Preserve existing multi-user entries (e.g. com.google.android.gms@150)
+    // AND automatically mirror any targeted user-0 package installed in secondary
+    // profiles (Samsung Secure Folder 150, Dual Messenger 95, Work Profile 10, etc.).
+    let base_pkgs: Vec<String> = desired
+        .iter()
+        .filter(|p| !p.contains('@'))
+        .cloned()
+        .collect();
     for old in &existing {
         if let Some((base, _user)) = old.split_once('@') {
             if seen.contains(base) && seen.insert(old.clone()) {
                 desired.push(old.clone());
+            }
+        }
+    }
+    if let Ok(user_dirs) = std::fs::read_dir("/data/user") {
+        let mut uids: Vec<String> = user_dirs
+            .flatten()
+            .filter_map(|e| {
+                let name = e.file_name().into_string().ok()?;
+                if name != "0" && !name.is_empty() && name.bytes().all(|b| b.is_ascii_digit()) {
+                    Some(name)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        uids.sort();
+        for uid in uids {
+            let user_root = Path::new("/data/user").join(&uid);
+            for base in &base_pkgs {
+                if user_root.join(base).exists() {
+                    let entry = format!("{base}@{uid}");
+                    if seen.insert(entry.clone()) {
+                        desired.push(entry);
+                    }
+                }
             }
         }
     }
