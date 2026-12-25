@@ -198,7 +198,7 @@
     #automation-settings-dialog .manual-actions md-filled-button:active{transform:scale(.98) !important}
     #automation-settings-dialog .manual-actions md-outlined-button{--md-sys-color-primary:var(--md-sys-color-on-surface,#e8e8ee);--md-outlined-button-outline-color:rgba(255,255,255,.14);--md-outlined-button-label-text-color:var(--md-sys-color-on-surface,#e8e8ee);--md-outlined-button-hover-label-text-color:#fff;--md-outlined-button-focus-label-text-color:#fff;--md-outlined-button-pressed-label-text-color:#fff;--md-outlined-button-icon-color:rgba(255,255,255,.85);color:var(--md-sys-color-on-surface,#e8e8ee) !important;box-shadow:none !important;transform:none !important}
     #automation-settings-dialog .manual-actions md-outlined-button:hover{--md-outlined-button-outline-color:rgba(255,255,255,.28);box-shadow:none !important;transform:none !important}
-    #automation-settings-dialog .manual-actions svg[slot="icon"]{width:17px;height:17px;display:block}
+    #automation-settings-dialog .manual-actions svg[slot="icon"]{width:17px;height:17px;display:block;fill:none !important;stroke:currentColor !important}
     #automation-settings-dialog #region-fields{gap:8px;padding:2px 0 0}
     #automation-settings-dialog .region-expand{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
     #automation-settings-dialog .accent-picker{display:flex;flex-direction:column;gap:8px;padding:4px 0 0;width:100%;box-sizing:border-box}
@@ -1815,8 +1815,9 @@ KB_EOF
                         ].join('; ');
                     }
 
-                    const { errno, stdout } = await execCmd(cmd);
-                    if (errno === 0) {
+                    const { errno, stdout, stderr } = await execCmd(cmd);
+                    const combined = `${stdout || ''}\n${stderr || ''}`;
+                    if (errno === 0 || /custom keybox installed/i.test(combined)) {
                         notify('Keybox installed & synced to engine', true);
                         window.refreshKeyboxBadgeNow?.();
                         isRepoOpen = false;
@@ -1824,7 +1825,8 @@ KB_EOF
                         else repoDialog.open = false;
                         stopHandshake();
                     } else {
-                        notify(stdout.trim() || 'Keybox download or validation failed', false);
+                        const msg = combined.trim().split('\n').pop() || 'Keybox download or validation failed';
+                        notify(msg, false);
                     }
                 } finally {
                     installingFromRepo = false;
