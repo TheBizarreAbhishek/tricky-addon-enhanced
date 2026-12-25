@@ -1365,7 +1365,7 @@
                 applyPaste.addEventListener('click', async () => {
                     const xml = pasteTextarea.value.trim();
                     if (!xml || !xml.includes('AndroidAttestation')) {
-                        if (typeof window.y === 'function') window.y('Invalid XML! Must contain <AndroidAttestation>', false);
+                        if (typeof window.y === 'function') window.y('Invalid XML! Must contain <AndroidAttestation>', true);
                         else alert('Invalid XML! Must contain <AndroidAttestation>');
                         return;
                     }
@@ -1612,7 +1612,7 @@ KB_EOF
                 const cbName = '_aa_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
                 window[cbName] = (errno, stdout, stderr) => {
                     delete window[cbName];
-                    resolve({ errno, stdout: stdout || '', stderr: stderr || '' });
+                    resolve({ errno: Number(errno), stdout: stdout || '', stderr: stderr || '' });
                 };
                 try {
                     ksu.exec(cmd, '{}', cbName);
