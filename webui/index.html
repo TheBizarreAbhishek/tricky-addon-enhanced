@@ -1909,19 +1909,66 @@ KB_EOF
                 else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); applyHue(cur - 6, true); }
             });
 
-            // Restore saved custom hue (wait one tick so bundled JS preset init doesn't override)
+            const rgbToHue = (r, g, b) => {
+                r /= 255; g /= 255; b /= 255;
+                const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+                if (d === 0) return 160;
+                let h = 0;
+                if (max === r) h = ((g - b) / d) % 6;
+                else if (max === g) h = (b - r) / d + 2;
+                else h = (r - g) / d + 4;
+                return Math.round((h * 60 + 360) % 360);
+            };
+            const syncThumbFromCss = () => {
+                const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+                const parts = raw.split(',').map((n) => parseInt(n.trim(), 10));
+                if (parts.length === 3 && parts.every((n) => !isNaN(n))) {
+                    const h = rgbToHue(parts[0], parts[1], parts[2]);
+                    thumb.style.left = `${(h / 360) * 100}%`;
+                    thumb.style.background = toHex(parts[0], parts[1], parts[2]);
+                    bar.setAttribute('aria-valuenow', String(h));
+                }
+            };
+            const pickRandomHue = () => Math.floor(Math.random() * 360);
+
+            // Restore saved custom hue OR pick a fresh random full-spectrum hue synced with slider
             const restore = () => {
                 try {
                     const rand = localStorage.getItem('tricky-accent-random') === 'true';
+                    if (rand) {
+                        const rh = window.__taRandHue !== undefined ? window.__taRandHue : (window.__taRandHue = pickRandomHue());
+                        applyHue(rh, false);
+                        randToggle?.querySelector('.toggle-track')?.classList.add('active');
+                        return;
+                    }
                     const saved = localStorage.getItem(STORE_KEY);
-                    if (!rand && saved !== null) {
+                    if (saved !== null) {
                         const h = parseInt(saved, 10);
-                        if (!isNaN(h)) applyHue(h, false);
+                        if (!isNaN(h)) {
+                            applyHue(h, false);
+                            return;
+                        }
                     }
                 } catch {}
+                syncThumbFromCss();
             };
-            setTimeout(restore, 0);
-            setTimeout(restore, 120);
+
+            if (randToggle) {
+                randToggle.addEventListener('click', () => {
+                    setTimeout(() => {
+                        const on = randToggle.querySelector('.toggle-track')?.classList.contains('active');
+                        if (on) {
+                            window.__taRandHue = pickRandomHue();
+                            applyHue(window.__taRandHue, false);
+                            try { localStorage.setItem('tricky-accent-random', 'true'); } catch {}
+                        }
+                    }, 0);
+                });
+            }
+
+            restore();
+            setTimeout(restore, 80);
+            setTimeout(restore, 220);
         }
         function initLiquidGlass() {
             const toggle = document.getElementById('liquid-glass-toggle');
