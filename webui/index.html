@@ -325,11 +325,14 @@
       backdrop-filter:blur(16px) saturate(140%);
       -webkit-backdrop-filter:blur(16px) saturate(140%);
     }
-    /* Smooth blur on the app canvas whenever any centered popup dialog is open */
+    /* Smooth blur on the app canvas whenever any centered popup dialog OR the 3-dot menu is open */
     body:has(md-dialog[open]:not(#automation-settings-dialog):not(#keybox-repo-dialog)) > .header,
     body:has(md-dialog[open]:not(#automation-settings-dialog):not(#keybox-repo-dialog)) > .health-banner,
     body:has(md-dialog[open]:not(#automation-settings-dialog):not(#keybox-repo-dialog)) > #apps-list,
-    body:has(md-dialog[open]:not(#automation-settings-dialog):not(#keybox-repo-dialog)) > .footer{
+    body:has(md-dialog[open]:not(#automation-settings-dialog):not(#keybox-repo-dialog)) > .footer,
+    body:has(#menu-options[open]) > .health-banner,
+    body:has(#menu-options[open]) > #apps-list,
+    body:has(#menu-options[open]) > .footer{
       filter:blur(10px) brightness(.75);
       transition:filter .18s ease;
     }
