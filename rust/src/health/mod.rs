@@ -8,7 +8,16 @@ use crate::platform::fs::atomic_write;
 
 const TS_MODULE: &str = "/data/adb/modules/tricky_store";
 const TS_MODULE_HIDDEN: &str = "/data/adb/modules/.tricky_store";
+const TEESIM_MODULE: &str = "/data/adb/modules/teesim";
+const TEESIM_MODULE_HIDDEN: &str = "/data/adb/modules/.teesim";
 const HEALTH_STATE: &str = "/data/adb/tricky_store/.health_state";
+
+const ENGINE_MODULES: [&str; 4] = [
+    TS_MODULE,
+    TS_MODULE_HIDDEN,
+    TEESIM_MODULE,
+    TEESIM_MODULE_HIDDEN,
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -106,13 +115,17 @@ pub fn detect_engine() -> String {
 }
 
 pub fn is_engine_enabled() -> bool {
-    for dir in [TS_MODULE, TS_MODULE_HIDDEN] {
+    for dir in ENGINE_MODULES {
         let p = Path::new(dir);
         if p.is_dir() {
             return !p.join("disable").exists();
         }
     }
     false
+}
+
+fn has_any_engine_module() -> bool {
+    ENGINE_MODULES.iter().any(|dir| Path::new(dir).is_dir())
 }
 
 fn detect_nice_name() -> Option<String> {
@@ -127,6 +140,11 @@ fn detect_nice_name() -> Option<String> {
                     }
                 }
             }
+        }
+    }
+    for dir in [TEESIM_MODULE, TEESIM_MODULE_HIDDEN] {
+        if Path::new(dir).is_dir() {
+            return Some("teesim".to_string());
         }
     }
     None
@@ -158,7 +176,7 @@ pub fn tee_status() -> anyhow::Result<HealthState> {
 }
 
 pub fn check_once(state: &mut HealthState, cfg: &Config) -> anyhow::Result<bool> {
-    if !Path::new(TS_MODULE).is_dir() && !Path::new(TS_MODULE_HIDDEN).is_dir() {
+    if !has_any_engine_module() {
         return Ok(true);
     }
 
@@ -258,7 +276,7 @@ pub fn check_once(state: &mut HealthState, cfg: &Config) -> anyhow::Result<bool>
 pub fn restart_engine(engine_name: &str) -> anyhow::Result<()> {
     let _ = Command::new("killall").arg(engine_name).output();
 
-    let service_sh = [TS_MODULE, TS_MODULE_HIDDEN].iter()
+    let service_sh = ENGINE_MODULES.iter()
         .map(|d| Path::new(d).join("service.sh"))
         .find(|p| p.exists());
 

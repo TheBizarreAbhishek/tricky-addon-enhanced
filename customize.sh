@@ -45,6 +45,8 @@ if [ -d "$TS" ]; then
     fi
     engine_name=${engine_name:-"attestation engine"}
     ui_print "  🔒 $engine_name detected"
+elif [ -d "/data/adb/modules/teesim" ]; then
+    ui_print "  🔒 TEESimulator detected"
 else
     ui_print "  ⚠️  No attestation engine module found"
 fi

@@ -4,7 +4,9 @@ use crate::config::Config;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const KEYBOX_PATH: &str = "/data/adb/tricky_store/keybox.xml";
+const TEESIM_KEYBOX_PATH: &str = "/data/adb/teesim/keybox.xml";
 const TARGET_PATH: &str = "/data/adb/tricky_store/target.txt";
+const TEESIM_CONFIG_PATH: &str = "/data/adb/teesim/config.json";
 const BOOT_HASH_PATH: &str = "/data/adb/boot_hash";
 const SP_PATH: &str = "/data/adb/tricky_store/security_patch.txt";
 
@@ -105,35 +107,62 @@ fn read_module_prop(key: &str) -> Option<String> {
 }
 
 fn count_target_entries() -> u32 {
-    std::fs::read_to_string(TARGET_PATH)
-        .map(|c| c.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count() as u32)
+    if let Ok(c) = std::fs::read_to_string(TARGET_PATH) {
+        return c.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count() as u32;
+    }
+    std::fs::read_to_string(TEESIM_CONFIG_PATH)
+        .ok()
+        .and_then(|c| serde_json::from_str::<serde_json::Value>(&c).ok())
+        .and_then(|v| {
+            v.get("profiles")?
+                .get("default")?
+                .get("apps")?
+                .as_array()
+                .map(|a| a.len() as u32)
+        })
         .unwrap_or(0)
 }
 
 fn read_patch_dates() -> (String, String, String) {
-    let Ok(content) = std::fs::read_to_string(SP_PATH) else {
+    if let Ok(content) = std::fs::read_to_string(SP_PATH) {
+        let mut system = String::new();
+        let mut boot = String::new();
+        let mut vendor = String::new();
+        for line in content.lines() {
+            if let Some(val) = line.strip_prefix("system=") {
+                system = val.trim().into();
+            } else if let Some(val) = line.strip_prefix("boot=") {
+                boot = val.trim().into();
+            } else if let Some(val) = line.strip_prefix("vendor=") {
+                vendor = val.trim().into();
+            }
+        }
+        return (system, boot, vendor);
+    }
+    let Ok(content) = std::fs::read_to_string(TEESIM_CONFIG_PATH) else {
         return (String::new(), String::new(), String::new());
     };
-    let mut system = String::new();
-    let mut boot = String::new();
-    let mut vendor = String::new();
-    for line in content.lines() {
-        if let Some(val) = line.strip_prefix("system=") {
-            system = val.trim().into();
-        } else if let Some(val) = line.strip_prefix("boot=") {
-            boot = val.trim().into();
-        } else if let Some(val) = line.strip_prefix("vendor=") {
-            vendor = val.trim().into();
-        }
-    }
-    (system, boot, vendor)
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(&content) else {
+        return (String::new(), String::new(), String::new());
+    };
+    let pl = val.get("profiles").and_then(|p| p.get("default")).and_then(|d| d.get("patchLevel"));
+    let get = |k: &str| {
+        pl.and_then(|o| o.get(k))
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    (get("system"), get("boot"), get("vendor"))
 }
 
 fn check_keybox() -> (bool, String, Vec<String>) {
-    let path = Path::new(KEYBOX_PATH);
-    if !path.exists() {
+    let path = if Path::new(KEYBOX_PATH).exists() {
+        Path::new(KEYBOX_PATH)
+    } else if Path::new(TEESIM_KEYBOX_PATH).exists() {
+        Path::new(TEESIM_KEYBOX_PATH)
+    } else {
         return (false, "none".into(), vec!["keybox.xml not found".into()]);
-    }
+    };
     match crate::keybox::validate::validate_file_full(path) {
         Ok(report) => {
             let root_type = report
@@ -202,6 +231,7 @@ pub fn handle_webui_init(cfg: &Config) -> anyhow::Result<()> {
         .map(|s| s.restarts).unwrap_or(0);
 
     let ts_prop = std::fs::read_to_string("/data/adb/modules/tricky_store/module.prop")
+        .or_else(|_| std::fs::read_to_string("/data/adb/modules/teesim/module.prop"))
         .unwrap_or_default();
     let ts_ver: u32 = ts_prop.lines()
         .find(|l| l.starts_with("versionCode="))

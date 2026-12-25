@@ -16,6 +16,9 @@ use crate::platform::fs::atomic_write;
 
 const TARGET_KEYBOX: &str = "/data/adb/tricky_store/keybox.xml";
 const BACKUP_KEYBOX: &str = "/data/adb/tricky_store/keybox.xml.bak";
+const TEESIM_DIR: &str = "/data/adb/teesim";
+const TEESIM_KEYBOX: &str = "/data/adb/teesim/keybox.xml";
+const TEESIM_BACKUP_KEYBOX: &str = "/data/adb/teesim/keybox.xml.bak";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -68,7 +71,14 @@ pub fn handle_keybox(action: KeyboxAction, cfg: &Config) -> Result<()> {
         }
         KeyboxAction::Validate { path } => {
             use std::io::Write;
-            let target = path.as_deref().unwrap_or(TARGET_KEYBOX);
+            let default_path = if Path::new(TARGET_KEYBOX).exists() {
+                TARGET_KEYBOX
+            } else if Path::new(TEESIM_KEYBOX).exists() {
+                TEESIM_KEYBOX
+            } else {
+                TARGET_KEYBOX
+            };
+            let target = path.as_deref().unwrap_or(default_path);
             let report = validate::validate_file_full(Path::new(target))?;
             let mut stdout = std::io::stdout().lock();
             writeln!(stdout, "{}", serde_json::to_string_pretty(&report)?)?;
@@ -174,19 +184,22 @@ pub fn fetch(config: &Config) -> Result<FetchResult> {
 }
 
 pub fn backup() -> Result<()> {
-    let target = Path::new(TARGET_KEYBOX);
-    if !target.exists() {
+    let (target, bak_path) = if Path::new(TARGET_KEYBOX).exists() {
+        (TARGET_KEYBOX, BACKUP_KEYBOX)
+    } else if Path::new(TEESIM_KEYBOX).exists() {
+        (TEESIM_KEYBOX, TEESIM_BACKUP_KEYBOX)
+    } else {
         bail!("no keybox to backup at {}", TARGET_KEYBOX);
-    }
-    let bak = Path::new(BACKUP_KEYBOX);
+    };
+    let bak = Path::new(bak_path);
     if bak.exists() {
-        let bak1 = PathBuf::from(format!("{}.1", BACKUP_KEYBOX));
+        let bak1 = PathBuf::from(format!("{bak_path}.1"));
         std::fs::rename(bak, &bak1)
             .context("failed to rotate backup")?;
     }
     std::fs::copy(target, bak)
         .context("failed to create keybox backup")?;
-    info!("keybox backed up to {}", BACKUP_KEYBOX);
+    info!("keybox backed up to {bak_path}");
     Ok(())
 }
 
@@ -261,18 +274,48 @@ fn install_data(data: &[u8]) -> Result<()> {
             std::fs::Permissions::from_mode(0o600),
         );
     }
+    mirror_to_teesim(data);
     Ok(())
 }
 
+pub(crate) fn mirror_to_teesim(data: &[u8]) {
+    if !Path::new(TEESIM_DIR).is_dir() {
+        return;
+    }
+    let teesim_kb = Path::new(TEESIM_KEYBOX);
+    if teesim_kb.exists() {
+        if let Err(e) = std::fs::copy(teesim_kb, TEESIM_BACKUP_KEYBOX) {
+            warn!("failed to backup TEESimulator keybox: {e}");
+        }
+    }
+    if let Err(e) = atomic_write(teesim_kb, data) {
+        warn!("failed to mirror keybox to TEESimulator: {e}");
+        return;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(
+            teesim_kb,
+            std::fs::Permissions::from_mode(0o644),
+        );
+    }
+    info!("mirrored keybox to {}", TEESIM_KEYBOX);
+}
+
 fn current_keybox_hash() -> Option<String> {
-    let data = std::fs::read(TARGET_KEYBOX).ok()?;
+    let data = std::fs::read(TARGET_KEYBOX)
+        .or_else(|_| std::fs::read(TEESIM_KEYBOX))
+        .ok()?;
     let hash = sources::compute_sha256(&data);
     if hash.is_empty() { None } else { Some(hash) }
 }
 
 fn has_valid_existing_keybox() -> bool {
-    Path::new(TARGET_KEYBOX).exists()
-        && validate::validate_file(Path::new(TARGET_KEYBOX)).is_ok()
+    [TARGET_KEYBOX, TEESIM_KEYBOX].iter().any(|p| {
+        let path = Path::new(p);
+        path.exists() && validate::validate_file(path).is_ok()
+    })
 }
 
 fn source_label(s: &KeyboxSource) -> &'static str {

@@ -1,13 +1,18 @@
 use std::path::Path;
+use tracing::{info, warn};
 use crate::platform::fs::atomic_write;
 
 const TARGET_FILE: &str = "/data/adb/tricky_store/target.txt";
+const TEESIM_CONFIG_FILE: &str = "/data/adb/teesim/config.json";
 pub(crate) const AUTO_ADDED: &str = "/data/adb/tricky_store/.automation/auto_added.txt";
 
 pub fn read_target() -> anyhow::Result<Vec<String>> {
     let path = Path::new(TARGET_FILE);
     if !path.exists() {
-        return Ok(Vec::new());
+        return Ok(read_teesim_apps()
+            .into_iter()
+            .map(|l| strip_suffix(&l).to_string())
+            .collect());
     }
     let content = std::fs::read_to_string(path)?;
     Ok(content
@@ -21,7 +26,7 @@ pub fn read_target() -> anyhow::Result<Vec<String>> {
 pub fn read_target_raw() -> anyhow::Result<Vec<String>> {
     let path = Path::new(TARGET_FILE);
     if !path.exists() {
-        return Ok(Vec::new());
+        return Ok(read_teesim_apps());
     }
     let content = std::fs::read_to_string(path)?;
     Ok(content
@@ -36,7 +41,108 @@ pub fn write_target(entries: &[String]) -> anyhow::Result<()> {
     if !content.is_empty() {
         content.push('\n');
     }
-    atomic_write(Path::new(TARGET_FILE), content.as_bytes())
+    atomic_write(Path::new(TARGET_FILE), content.as_bytes())?;
+    if let Err(e) = sync_teesim_apps(entries) {
+        warn!("failed to sync target apps to TEESimulator: {e}");
+    }
+    Ok(())
+}
+
+fn read_teesim_apps() -> Vec<String> {
+    let Ok(content) = std::fs::read_to_string(TEESIM_CONFIG_FILE) else {
+        return Vec::new();
+    };
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(&content) else {
+        return Vec::new();
+    };
+    val.get("profiles")
+        .and_then(|p| p.get("default"))
+        .and_then(|d| d.get("apps"))
+        .and_then(|a| a.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str())
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+pub fn sync_teesim_apps(entries: &[String]) -> anyhow::Result<bool> {
+    let path = Path::new(TEESIM_CONFIG_FILE);
+    if !path.exists() {
+        return Ok(false);
+    }
+    let content = std::fs::read_to_string(path)?;
+    let mut root: serde_json::Value = serde_json::from_str(&content)?;
+
+    let Some(default_profile) = root
+        .get_mut("profiles")
+        .and_then(|p| p.get_mut("default"))
+        .and_then(|d| d.as_object_mut())
+    else {
+        return Ok(false);
+    };
+
+    let existing: Vec<String> = default_profile
+        .get("apps")
+        .and_then(|a| a.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(|s| s.trim().to_string()))
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let mut desired: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    for entry in entries {
+        let trimmed = entry.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let clean = strip_suffix(trimmed).to_string();
+        if !clean.is_empty() && seen.insert(clean.clone()) {
+            desired.push(clean);
+        }
+    }
+
+    // Preserve multi-user entries (e.g. com.google.android.gms@150) when their
+    // base package is targeted or if not explicitly listed without @userId.
+    for old in &existing {
+        if let Some((base, _user)) = old.split_once('@') {
+            if seen.contains(base) && seen.insert(old.clone()) {
+                desired.push(old.clone());
+            }
+        }
+    }
+
+    if existing == desired {
+        return Ok(false);
+    }
+
+    default_profile.insert(
+        "apps".to_string(),
+        serde_json::Value::Array(
+            desired
+                .into_iter()
+                .map(serde_json::Value::String)
+                .collect(),
+        ),
+    );
+
+    let json = serde_json::to_string_pretty(&root)?;
+    atomic_write(path, json.as_bytes())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o644));
+    }
+    info!("synced target apps into TEESimulator config.json");
+    Ok(true)
 }
 
 pub fn add_package(pkg: &str, exclude_list: &[String]) -> anyhow::Result<bool> {

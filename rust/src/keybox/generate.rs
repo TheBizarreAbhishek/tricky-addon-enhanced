@@ -27,6 +27,7 @@ pub fn generate_and_install() -> Result<()> {
         let _ = std::fs::set_permissions(TARGET_KEYBOX, std::fs::Permissions::from_mode(0o644));
     }
 
+    super::mirror_to_teesim(xml.as_bytes());
     info!("device keybox generated and installed");
     Ok(())
 }
