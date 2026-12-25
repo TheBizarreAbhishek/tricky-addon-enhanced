@@ -55,6 +55,53 @@
     #title{padding-left:0;margin:0;font-size:23px;font-weight:700;line-height:1.15;white-space:nowrap;letter-spacing:-0.3px}
     [dir=rtl] #title{padding-right:0}
     .header-subtitle{padding-left:0;margin:0;line-height:1.1}
+    /* Toast notification pill — strictly pinned to bottom safe area on top layer */
+    .prompt-container,.prompt-container:popover-open{
+      position:fixed !important;
+      top:auto !important;
+      left:0 !important;
+      right:0 !important;
+      bottom:calc(var(--window-inset-bottom, var(--bottom-inset, 0px)) + 24px) !important;
+      margin:0 auto !important;
+      width:100vw !important;
+      height:auto !important;
+      padding:0 16px !important;
+      box-sizing:border-box !important;
+      display:flex !important;
+      justify-content:center !important;
+      align-items:flex-end !important;
+      background:transparent !important;
+      border:0 !important;
+      pointer-events:none !important;
+      z-index:99999 !important;
+      overflow:visible !important;
+    }
+    .prompt{
+      display:inline-flex !important;
+      align-items:center !important;
+      gap:8px !important;
+      padding:9px 16px !important;
+      border-radius:999px !important;
+      background:rgba(20,22,32,.88) !important;
+      backdrop-filter:blur(22px) saturate(180%) !important;
+      -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+      color:#f4f5f8 !important;
+      border:1px solid rgba(255,255,255,.18) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 10px 30px rgba(0,0,0,.42) !important;
+      font-size:12.5px !important;
+      font-weight:600 !important;
+      line-height:1.25 !important;
+      max-width:calc(100vw - 32px) !important;
+      text-align:left !important;
+      transform:translateY(14px) scale(.96);
+    }
+    .prompt.show{opacity:1 !important;transform:translateY(0) scale(1) !important}
+    .prompt-icon{font-size:16px !important;--md-icon-size:16px;width:16px;height:16px;flex-shrink:0;color:rgb(var(--accent-rgb,0,214,143)) !important}
+    .prompt.error{border-color:rgba(255,77,125,.45) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(255,77,125,.22) !important}
+    .prompt.error .prompt-icon{color:#ff4d7d !important;filter:none !important}
+    @media(prefers-color-scheme:light){
+      .prompt{background:rgba(248,249,253,.92) !important;color:#151822 !important;border-color:rgba(15,23,42,.12) !important;box-shadow:0 10px 28px rgba(15,23,42,.14) !important}
+    }
     .app-icon-container{border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;align-items:center;justify-content:center}
     .app-icon{width:100%;height:100%;object-fit:contain;border-radius:10px}
     .app-icon-container .loader{border-radius:10px}
