@@ -136,6 +136,9 @@ pub enum VbhashAction {
     Extract,
     Pass,
     Show,
+    #[command(name = "auto-set")]
+    AutoSet,
+    Sync { hash: Option<String> },
 }
 
 #[derive(Subcommand)]
