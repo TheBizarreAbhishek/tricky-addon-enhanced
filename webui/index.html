@@ -1733,6 +1733,7 @@ KB_EOF
             let handshakeAcked = false;
             let handshakeAttempts = 0;
             let installingFromRepo = false;
+            let isRepoOpen = false;
 
             const notify = (msg, ok) => {
                 if (typeof window.y === 'function') window.y(msg, !ok, 2800);
@@ -1750,7 +1751,7 @@ KB_EOF
                 handshakeAcked = false;
                 handshakeAttempts = 0;
                 const ping = () => {
-                    if (handshakeAcked || !iframe || !iframe.contentWindow || !repoDialog.open) {
+                    if (handshakeAcked || !iframe || !iframe.contentWindow || !isRepoOpen) {
                         stopHandshake();
                         return;
                     }
@@ -1758,7 +1759,7 @@ KB_EOF
                         iframe.contentWindow.postMessage({ type: 'handshake' }, REPO_ORIGIN);
                     } catch {}
                     handshakeAttempts += 1;
-                    if (handshakeAttempts >= 30) stopHandshake();
+                    if (handshakeAttempts >= 40) stopHandshake();
                 };
                 ping();
                 handshakeTimer = setInterval(ping, 500);
@@ -1817,6 +1818,8 @@ KB_EOF
                     const { errno, stdout } = await execCmd(cmd);
                     if (errno === 0) {
                         notify('Keybox installed & synced to engine', true);
+                        window.refreshKeyboxBadgeNow?.();
+                        isRepoOpen = false;
                         if (typeof repoDialog.close === 'function') repoDialog.close();
                         else repoDialog.open = false;
                         stopHandshake();
@@ -1845,7 +1848,7 @@ KB_EOF
 
             if (iframe) {
                 iframe.addEventListener('load', () => {
-                    if (repoDialog.open) startHandshake();
+                    if (isRepoOpen) startHandshake();
                 });
             }
 
@@ -1869,6 +1872,7 @@ KB_EOF
             }
 
             openBtn.addEventListener('click', () => {
+                isRepoOpen = true;
                 if (iframe && !iframe.getAttribute('src')) {
                     iframe.setAttribute('src', REPO_URL);
                 }
@@ -1877,10 +1881,15 @@ KB_EOF
                 startHandshake();
                 requestAnimationFrame(() => { sizeContent(); setTimeout(sizeContent, 80); });
             });
-            window.addEventListener('resize', () => { if (repoDialog.open) sizeContent(); });
+            repoDialog.addEventListener('closed', () => {
+                isRepoOpen = false;
+                stopHandshake();
+            });
+            window.addEventListener('resize', () => { if (isRepoOpen) sizeContent(); });
 
             if (backBtn) {
                 backBtn.addEventListener('click', () => {
+                    isRepoOpen = false;
                     stopHandshake();
                     if (typeof repoDialog.close === 'function') repoDialog.close();
                     else repoDialog.open = false;
