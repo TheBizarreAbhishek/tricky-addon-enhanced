@@ -1,5 +1,28 @@
 # Changelog
 
+## v5.54.0 (2026-12-25)
+
+### Features
+- **Apple-style Liquid Glass WebUI:** toggleable frosted translucent UI (`Appearance → Liquid Glass`, default ON) using `backdrop-filter: blur() saturate()`, specular diagonal gradients, optical rim highlights, and dynamic accent mesh glows.
+- **Rainbow Accent Color Picker:** replaced the 5 preset dots with a continuous `36px` HSL spectrum slider bar with live preview and `localStorage` persistence.
+- **Full-Screen `Keybox & Automation` & `Keybox Repo` (`T.A.K.R.`):** redesigned header capsule pill (`Search` + menu), uniform rounded menu pills, full-screen settings page, and embedded `https://keybox.kowx712.cc/` using the official `postMessage` iframe handshake (`handshake` → `handshake_ack` → `download`) for one-tap download, validation, and install.
+- **Smart Keybox Auto-Fetch:** daemon (`KeyboxTask`) now checks `has_valid_existing_keybox()` before fetching — existing valid, unrevoked keyboxes are left untouched and only replaced when missing, invalid, expired, or revoked.
+- **Custom Check Intervals:** clean preset-free `min | hr | day` custom interval controls added inside `Keybox Auto-Fetch`, `Security Patch Auto-Update`, and `Play Integrity (PIF) Auto-Fetch`.
+- **Custom Keybox Split-Pill:** sleek `Load .xml` and `Paste XML` pill directly under `Keybox Auto-Fetch` (with full backup & `TEESimulator` mirroring).
+- **Full `TEESimulator v4.0` Support:** native support for `/data/adb/teesim/{keybox.xml,config.json}` across keybox install/generate/backup/restore, target list sync (preserving `@userId` multi-user entries like `com.google.android.gms@150`), `verifiedBootHash`, `patchLevel`, health monitoring (`teesim` process), `webui-init`, and installer detection.
+- **Universal PIF (`.json`/`.prop`) Sync:** `pif apply` writes both `/data/adb/pif.json` and `/data/adb/pif.prop` plus all detected PIF modules (`playintegrityfix`, `playintegrityfork`, `playintegrityfix_next`, `pif_next`, `playcurl`, `playcurl_next`) and `/data/adb/{tricky_store,teesim}/pif.json`.
+- **One-Click VBHash Auto-Detect & Set:** added `ta-enhanced vbhash auto-set` and `Auto-Detect & Set` button inside the Verified Boot Hash dialog.
+- **HMA-OSS Config Restore:** bundled config restore button in the 3-dot menu (`chown 1000:1000`, `chmod 600`, `restorecon`).
+- **Auto-Add New Apps Menu Toggle:** moved to top of 3-dot menu with `Show System Apps` directly below it.
+
+### Bug Fixes
+- Fixed `PIF Auto-Fetch` toggle & `Fetch Fingerprint` calling bare `ta-enhanced` instead of the resolved full binary path (`TA_BIN` across all 4 ABIs).
+- Fixed `Paste XML`, `Backup`, and `Restore` ignoring `/data/adb/teesim/keybox.xml` on `TEESimulator v4.0` setups.
+- Fixed dark unreadable text & neon hover glow on primary action buttons under bright accent hues.
+- Replaced missing subsetted icon font glyphs (`cloud_sync`, `archive`, `restore`, `security`, `fingerprint`, `restart_alt`, `visibility_off`, shield-check) with crisp inline SVGs.
+- Fixed inverted `window.y` error toast flags.
+- Updated `customize.sh` installer log and `README.md` (removed upstream community links, updated full credits).
+
 ## v5.53.1 (2026-05-01)
 
 ### Bug Fixes

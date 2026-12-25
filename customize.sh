@@ -16,7 +16,8 @@ export MODULE_HOT_RUN_SCRIPT="hotinstall.sh"
 
 ui_print " "
 ui_print "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-ui_print "  ⚡ Tricky Addon Enhanced"
+ui_print "  Tricky Addon Enhanced"
+ui_print "  by Abhishek Babu"
 ui_print "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 ui_print " "
 
@@ -158,6 +159,9 @@ if [ -n "$_vbhash" ]; then
     else
         ui_print "  🔐 VBHash unchanged"
     fi
+    if [ -f "/data/adb/teesim/config.json" ] && [ -x "$BIN" ]; then
+        "$BIN" vbhash sync "$_vbhash" >/dev/null 2>&1 && ui_print "  🔐 VBHash synced to TEESimulator"
+    fi
 fi
 
 if [ "$AUTOMATION_ENABLED" -eq 1 ]; then
@@ -222,7 +226,7 @@ else
     ui_print "  ⚠️  $(_msg sec_patch_fail)"
 fi
 
-if [ -f "$SCRIPT_DIR/keybox.xml" ]; then
+if [ -f "$SCRIPT_DIR/keybox.xml" ] || [ -f "/data/adb/teesim/keybox.xml" ]; then
     ui_print "  🔑 $(_msg keybox_kept)"
 elif timeout 3 ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1; then
     ui_print "  🔑 $(_msg keybox_fetch)"
@@ -246,8 +250,8 @@ fi
 rm -f "$MODPATH/install_func.sh"
 
 ui_print " "
-ui_print "  📌 $(_msg not_tricky_store)"
-ui_print "  📌 $(_msg no_report)"
+ui_print "  📌 Fork maintained by Abhishek Babu (TheBizarreAbhishek)"
+ui_print "  📌 Issues: github.com/TheBizarreAbhishek/tricky-addon-enhanced"
 ui_print " "
 
 ui_print "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
