@@ -16,6 +16,7 @@ const MAX_PEM_BODY_BYTES: usize = 65_536;
 const PRE_NTP_EPOCH_SECS: u64 = 1_577_836_800;
 
 const ROOT_GOOGLE_PEM: &[u8] = include_bytes!("roots/google.pem");
+const ROOT_GOOGLE_CA1_PEM: &[u8] = include_bytes!("roots/google_ca1.pem");
 const ROOT_AOSP_EC_PEM: &[u8] = include_bytes!("roots/aosp_ec.pem");
 const ROOT_AOSP_RSA_PEM: &[u8] = include_bytes!("roots/aosp_rsa.pem");
 const ROOT_KNOX_PEM: &[u8] = include_bytes!("roots/knox.pem");
@@ -466,6 +467,7 @@ fn trust_anchors() -> &'static [(KeyboxRootType, Vec<u8>)] {
     CELL.get_or_init(|| {
         let pairs = [
             (KeyboxRootType::Google, ROOT_GOOGLE_PEM),
+            (KeyboxRootType::Google, ROOT_GOOGLE_CA1_PEM),
             (KeyboxRootType::AospEc, ROOT_AOSP_EC_PEM),
             (KeyboxRootType::AospRsa, ROOT_AOSP_RSA_PEM),
             (KeyboxRootType::Knox, ROOT_KNOX_PEM),
@@ -533,7 +535,9 @@ fn try_match_rsa(pem: &str, leaf_spki: &[u8], errors: &mut Vec<String>) -> Optio
 
 fn try_match_p256(pem: &str, leaf_spki: &[u8], errors: &mut Vec<String>) -> Option<KeyMatch> {
     use p256::pkcs8::{DecodePrivateKey, EncodePublicKey};
-    let priv_key = p256::SecretKey::from_pkcs8_pem(pem).ok()?;
+    let priv_key = p256::SecretKey::from_pkcs8_pem(pem)
+        .or_else(|_| p256::SecretKey::from_sec1_pem(pem))
+        .ok()?;
     let pub_key = priv_key.public_key();
     match pub_key.to_public_key_der() {
         Ok(der) => Some(verdict(der.as_bytes(), leaf_spki)),
@@ -546,7 +550,9 @@ fn try_match_p256(pem: &str, leaf_spki: &[u8], errors: &mut Vec<String>) -> Opti
 
 fn try_match_p384(pem: &str, leaf_spki: &[u8], errors: &mut Vec<String>) -> Option<KeyMatch> {
     use p384::pkcs8::{DecodePrivateKey, EncodePublicKey};
-    let priv_key = p384::SecretKey::from_pkcs8_pem(pem).ok()?;
+    let priv_key = p384::SecretKey::from_pkcs8_pem(pem)
+        .or_else(|_| p384::SecretKey::from_sec1_pem(pem))
+        .ok()?;
     let pub_key = priv_key.public_key();
     match pub_key.to_public_key_der() {
         Ok(der) => Some(verdict(der.as_bytes(), leaf_spki)),
