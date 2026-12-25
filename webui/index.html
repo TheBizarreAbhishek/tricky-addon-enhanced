@@ -1228,12 +1228,25 @@
             badge.hidden = false;
             return true;
         };
+        const refreshKeyboxBadgeLive = async () => {
+            if (typeof ksu === 'undefined' || !ksu.exec) return;
+            const taBin = 'p=TA_enhanced;[ -d /data/adb/modules/.TA_enhanced ]&&p=.TA_enhanced;a=$(uname -m);case "$a" in aarch64|arm64)arch=arm64-v8a;;x86_64)arch=x86_64;;i*86|x86)arch=x86;;*)arch=armeabi-v7a;;esac;/data/adb/modules/$p/bin/$arch/ta-enhanced';
+            const r = await ksuExec(`${taBin} webui-init 2>/dev/null`);
+            if (r.errno === 0 && r.stdout && r.stdout.trim().startsWith('{')) {
+                try {
+                    const fresh = JSON.parse(r.stdout.trim());
+                    fresh.v = 2;
+                    localStorage.setItem('tricky-webui-cache', JSON.stringify(fresh));
+                    renderKeyboxBadge();
+                } catch {}
+            }
+        };
+        window.refreshKeyboxBadgeNow = refreshKeyboxBadgeLive;
         const watchKeyboxBadge = () => {
-            if (renderKeyboxBadge()) return;
-            const start = Date.now();
-            const tick = setInterval(() => {
-                if (renderKeyboxBadge() || Date.now() - start > 5000) clearInterval(tick);
-            }, 200);
+            renderKeyboxBadge();
+            refreshKeyboxBadgeLive();
+            setTimeout(renderKeyboxBadge, 1500);
+            setTimeout(refreshKeyboxBadgeLive, 4000);
         };
         const init = () => {
             document.querySelectorAll('.custom-toggle[data-flag]').forEach((t) => {
