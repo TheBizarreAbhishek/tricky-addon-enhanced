@@ -52,7 +52,7 @@ impl Default for KeyboxConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            interval: 300,
+            interval: 21600,
             source: "takr".into(),
             custom_url: String::new(),
             boot_retries: 10,

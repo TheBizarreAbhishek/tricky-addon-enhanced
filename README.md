@@ -134,7 +134,7 @@ Config lives at `/data/adb/tricky_store/ta-enhanced/config.toml` and is preserve
 | Key | Default | Description |
 |---|---|---|
 | `keybox.enabled` | `true` | Auto-fetch valid keybox when expired/revoked |
-| `keybox.interval` | `300` | Seconds between revocation/expiry checks |
+| `keybox.interval` | `21600` | Seconds between revocation/expiry checks (6h) |
 | `security_patch.auto_update` | `true` | Auto security patch updates |
 | `security_patch.interval` | `86400` | Seconds between patch checks |
 | `pif.auto_update` | `true` | Auto Play Integrity (PIF) fingerprint updates |
