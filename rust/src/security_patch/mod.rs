@@ -241,8 +241,30 @@ fn write_patch_dates(variant: &TrickyStoreVariant, dates: &PatchDates) -> Result
         if let Err(e) = sync_teesim_patch_levels(dates) {
             warn!("failed to sync patchLevel to TEESimulator: {e}");
         }
+        // Keep system & vendor security patch props aligned across all engines
+        // so Play Integrity never sees 2026-12-01 vs 2026-12-05 mismatch.
+        if !matches!(variant, TrickyStoreVariant::Legacy) {
+            sync_security_patch_props(dates);
+        }
     }
     res
+}
+
+fn sync_security_patch_props(dates: &PatchDates) {
+    if !dates.system.is_empty()
+        && getprop("ro.build.version.security_patch").as_deref() != Some(dates.system.as_str())
+    {
+        if let Err(e) = prop_set("ro.build.version.security_patch", &dates.system) {
+            warn!("failed to sync ro.build.version.security_patch: {e}");
+        }
+    }
+    if !dates.vendor.is_empty()
+        && getprop("ro.vendor.build.security_patch").as_deref() != Some(dates.vendor.as_str())
+    {
+        if let Err(e) = prop_set("ro.vendor.build.security_patch", &dates.vendor) {
+            warn!("failed to sync ro.vendor.build.security_patch: {e}");
+        }
+    }
 }
 
 pub fn sync_teesim_patch_levels(dates: &PatchDates) -> Result<bool> {
