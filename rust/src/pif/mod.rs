@@ -103,12 +103,24 @@ fn format_pif_fork_prop(payload: &PifPayload, existing_path: Option<&Path>) -> S
     out
 }
 
+fn write_readable(path: &Path, data: &[u8]) -> Result<()> {
+    atomic_write(path, data)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o644));
+    }
+    Ok(())
+}
+
 pub fn kill_gms() {
     info!("restarting Google Play Services attestation process (com.google.android.gms.unstable)");
     let _ = std::process::Command::new("killall")
         .args(["-9", "com.google.android.gms.unstable"])
         .output();
-
+    let _ = std::process::Command::new("killall")
+        .args(["-9", "com.android.vending"])
+        .output();
     let _ = std::process::Command::new("killall")
         .args(["com.google.android.gms"])
         .output();
@@ -119,21 +131,21 @@ pub fn apply(payload: &PifPayload, kill: bool) -> Result<()> {
         .context("failed to serialize PIF payload")?;
 
     // 1. Write primary /data/adb/pif.json and /data/adb/pif.prop
-    atomic_write(Path::new(PRIMARY_PIF), &json_bytes)
+    write_readable(Path::new(PRIMARY_PIF), &json_bytes)
         .context("failed to write /data/adb/pif.json")?;
     let primary_prop_path = Path::new(PRIMARY_PIF_PROP);
     let primary_prop = format_pif_prop(
         payload,
         primary_prop_path.is_file().then_some(primary_prop_path),
     );
-    let _ = atomic_write(primary_prop_path, primary_prop.as_bytes());
+    let _ = write_readable(primary_prop_path, primary_prop.as_bytes());
 
     // 2. Write to Tricky Store & TEESimulator directories if present
     for dir_file in [TS_PIF, TEESIM_PIF] {
         let p = Path::new(dir_file);
         if let Some(parent) = p.parent() {
             if parent.exists() {
-                let _ = atomic_write(p, &json_bytes);
+                let _ = write_readable(p, &json_bytes);
             }
         }
     }
@@ -159,7 +171,7 @@ pub fn apply(payload: &PifPayload, kill: bool) -> Result<()> {
 
             let is_fork = name.contains("fork");
             let json_target = mod_dir.join("custom.pif.json");
-            let _ = atomic_write(&json_target, &json_bytes);
+            let _ = write_readable(&json_target, &json_bytes);
 
             if is_fork {
                 let prop_target = mod_dir.join("custom.pif.prop");
@@ -167,7 +179,7 @@ pub fn apply(payload: &PifPayload, kill: bool) -> Result<()> {
                     payload,
                     prop_target.is_file().then_some(prop_target.as_path()),
                 );
-                let _ = atomic_write(&prop_target, content.as_bytes());
+                let _ = write_readable(&prop_target, content.as_bytes());
             } else {
                 let prop_target = mod_dir.join("pif.prop");
                 let existing = if prop_target.is_file() {
@@ -178,9 +190,9 @@ pub fn apply(payload: &PifPayload, kill: bool) -> Result<()> {
                     None
                 };
                 let content = format_pif_prop(payload, existing);
-                let _ = atomic_write(&prop_target, content.as_bytes());
+                let _ = write_readable(&prop_target, content.as_bytes());
                 if mod_dir.join("custom.pif.prop").is_file() {
-                    let _ = atomic_write(&mod_dir.join("custom.pif.prop"), content.as_bytes());
+                    let _ = write_readable(&mod_dir.join("custom.pif.prop"), content.as_bytes());
                 }
             }
             updated_modules.push(name);
