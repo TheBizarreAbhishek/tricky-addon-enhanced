@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.54.1 (2026-12-26)
+
+### Bug Fixes
+- Automatically align `ro.build.version.security_patch` and `ro.vendor.build.security_patch` to the saved `TEESimulator`/`security_patch.txt` patch level on every boot and daemon cycle (even offline or when `security_patch.txt` already matches), preventing `BRENE`'s `-01`/`-05` spoof mismatch.
+- Includes `d548eb2` (auto-sync `verifiedBootHash` to `TEESimulator` & prop on every boot).
+
 ## v5.54.0 (2026-12-25)
 
 ### Features

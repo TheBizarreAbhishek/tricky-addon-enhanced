@@ -253,6 +253,10 @@ impl DaemonTask for SecurityPatchTask {
     fn interval_secs(&self, config: &Config) -> u32 { config.security_patch.interval }
 
     fn run(&mut self, config: &Config, _manager: Option<&str>) -> Result<(), TaskBackoff> {
+        // Always align ro.build/vendor security patch props to saved config on boot
+        // and each cycle (handles BRENE post-boot overwrites even while offline).
+        crate::security_patch::sync_props_from_saved();
+
         if !self.boot_done {
             if wait_for_network(7) {
                 for attempt in 1..=config.security_patch.boot_retries {

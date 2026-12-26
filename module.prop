@@ -1,7 +1,7 @@
 id=TA_enhanced
 name=Tricky Addon Enhanced
-version=v5.54.0
-versionCode=50059
+version=v5.54.1
+versionCode=50060
 author=Abhishek Babu
 description=Liquid Glass WebUI, Keybox Repo (T.A.K.R.), TEESimulator v4.0, universal PIF sync, auto VBHash & HMA-OSS restore
 updateJson=https://raw.githubusercontent.com/TheBizarreAbhishek/tricky-addon-enhanced/main/update.json

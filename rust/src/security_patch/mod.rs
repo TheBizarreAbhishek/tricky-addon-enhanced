@@ -134,6 +134,9 @@ pub fn set(config: &Config) -> Result<()> {
         if let Err(e) = sync_teesim_patch_levels(&dates) {
             warn!("failed to sync patchLevel to TEESimulator: {e}");
         }
+        if !matches!(variant, TrickyStoreVariant::Legacy) {
+            sync_security_patch_props(&dates);
+        }
         return Ok(());
     }
     write_patch_dates(&variant, &dates)
@@ -248,6 +251,56 @@ fn write_patch_dates(variant: &TrickyStoreVariant, dates: &PatchDates) -> Result
         }
     }
     res
+}
+
+pub fn sync_props_from_saved() {
+    let variant = detect_variant();
+    if matches!(variant, TrickyStoreVariant::Legacy) {
+        return;
+    }
+    let mut dates = PatchDates {
+        system: String::new(),
+        boot: String::new(),
+        vendor: String::new(),
+    };
+    if let Ok(content) = std::fs::read_to_string(TEESIM_CONFIG_FILE) {
+        if let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) {
+            if let Some(pl) = json
+                .get("profiles")
+                .and_then(|p| p.get("default"))
+                .and_then(|d| d.get("patchLevel"))
+            {
+                if let Some(s) = pl.get("system").and_then(|x| x.as_str()) {
+                    dates.system = s.to_string();
+                }
+                if let Some(v) = pl.get("vendor").and_then(|x| x.as_str()) {
+                    dates.vendor = v.to_string();
+                }
+                if let Some(b) = pl.get("boot").and_then(|x| x.as_str()) {
+                    dates.boot = b.to_string();
+                }
+            }
+        }
+    }
+    if dates.system.is_empty() {
+        if let Ok(content) = std::fs::read_to_string(SECURITY_PATCH_FILE) {
+            for line in content.lines() {
+                if let Some(v) = line.strip_prefix("system=") {
+                    dates.system = v.trim().to_string();
+                } else if let Some(v) = line.strip_prefix("vendor=") {
+                    dates.vendor = v.trim().to_string();
+                } else if let Some(v) = line.strip_prefix("boot=") {
+                    dates.boot = v.trim().to_string();
+                }
+            }
+        }
+    }
+    if dates.vendor.is_empty() && !dates.system.is_empty() {
+        dates.vendor = dates.system.clone();
+    }
+    if !dates.system.is_empty() || !dates.vendor.is_empty() {
+        sync_security_patch_props(&dates);
+    }
 }
 
 fn sync_security_patch_props(dates: &PatchDates) {
